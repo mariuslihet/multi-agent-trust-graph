@@ -2,7 +2,7 @@
 from collections import defaultdict,deque
 import time
 from .common import Error,sha,timestamp
-from .model import AUTH,ACTORS
+from .model import AUTH,ACTORS,policy_scopes
 
 SEVERITY={'LOW':1,'MEDIUM':2,'HIGH':3,'CRITICAL':4}
 
@@ -64,10 +64,10 @@ class Graph:
         if source==exclude_node:return set()
         return set(self.tree(source,mode,exclude_node=exclude_node))
     def witness(self,source,arcs,mode):return dict(mode=mode,nodes=[source]+[a['target'] for a in arcs],edges=[a['edge'] for a in arcs],arcs=arcs,hops=len(arcs))
-    def paths(self,source,target,mode='authority',hops=8,limit=100,expansions=20000):
+    def paths(self,source,target,mode='authority',hops=8,limit=100,expansions=20000,scope=None):
         if source not in self.nodes or target not in self.nodes:raise Error('NODE','Unknown path endpoint')
         if type(hops)is not int or not 1<=hops<=16 or type(limit)is not int or not 1<=limit<=500:raise Error('QUERY','Path limits: 1–16 hops, 1–500 paths')
-        adjacency=self.adjacency(mode);stack=[(source,[],{source})];result=[];steps=0;complete=True
+        adjacency=self.adjacency(mode,scope);stack=[(source,[],{source})];result=[];steps=0;complete=True
         while stack:
             node,arcs,seen=stack.pop();steps+=1
             if steps>expansions:complete=False;break
@@ -117,12 +117,13 @@ def analyze(graph,policy):
         def append(self,value):
             path=value.get('witness')
             if path:output_arcs[0]+=len(path['arcs'])
+            output_arcs[0]+=sum(len(r['witness']['arcs']) for r in value.get('capability_witnesses',[]))
             if output_arcs[0]>50000:raise Error('ANALYSIS_LIMIT','Actual witness output exceeds 50,000 arcs; use a smaller topology or narrower active context. No complete analysis is claimed.')
             super().append(value)
     findings=WitnessList();matrix=WitnessList();blast=[];effective=[];boundary=[];n=graph.nodes;z=graph.zones
     if any(a not in z or b not in z for a,b in policy['forbidden_crossings']):raise Error('POLICY','A forbidden crossing names an unknown trust zone')
     threshold=policy['sensitive_threshold'];agents=[a for a in sorted(n) if n[a]['kind'] in ACTORS]
-    known_scopes=({s for item in [*n.values(),*graph.edges.values()] for s in item['scopes']}|set(policy['denied_scopes']))-{'*'}
+    known_scopes=({s for item in [*n.values(),*graph.edges.values()] for s in item['scopes']}|policy_scopes(policy))-{'*'}
     entries=[a for a in agents if n[a]['entry'] or z[n[a]['zone']]['tier']<=policy['min_entry_tier']]
     sensitive=[a for a in sorted(n) if n[a]['sensitivity']>=threshold]
     targets=[a for a in sorted(n) if n[a]['impact']>=threshold or n[a]['sensitivity']>=threshold]
@@ -178,6 +179,8 @@ def analyze(graph,policy):
         if untrusted is not None and read is not None and outbound is not None:findings.append(finding('TOXIC_COMBINATION','CRITICAL','Agent combines untrusted input, sensitive data and an outbound route',graph.shortest(read,outbound,'data'),a))
     for a,b in policy['required_paths']:
         if a not in n or b not in n or not graph.shortest(a,b):findings.append(finding('REQUIRED_PATH_MISSING','HIGH','Required operational authority route is absent',subject=[a,b]))
+    from .route_rules import evaluate as evaluate_route_rules
+    for rule_finding in evaluate_route_rules(graph,policy):findings.append(rule_finding)
     unique={f['key']:f for f in findings};findings=sorted(unique.values(),key=lambda f:(-SEVERITY[f['severity']],f['kind'],f['key']))
     blocked=any(SEVERITY[f['severity']]>=SEVERITY[policy['block_severity']] for f in findings)
     distribution={str(h):sum(f['witness'] is not None and f['witness']['hops']==h for f in findings) for h in sorted({f['witness']['hops'] for f in findings if f['witness']})}
@@ -193,10 +196,10 @@ def delegation_depth(graph,source,maximum,budget=20000):
             if arc['target'] not in seen:stack.append((arc['target'],arcs+[arc],seen|{arc['target']}))
     return dict(path=None,complete=True)
 
-def chokepoints(graph,source,target,mode='authority'):
-    path=graph.shortest(source,target,mode)
+def chokepoints(graph,source,target,mode='authority',scope=None):
+    path=graph.shortest(source,target,mode,scope)
     if path is None:return dict(reachable=False,nodes=[])
-    mandatory=[n for n in sorted(graph.nodes) if n not in {source,target} and graph.shortest(source,target,mode,exclude_node=n) is None]
+    mandatory=[n for n in sorted(graph.nodes) if n not in {source,target} and graph.shortest(source,target,mode,scope,exclude_node=n) is None]
     return dict(reachable=True,nodes=mandatory,coverage='Directed source-target dominators by exact removal tests')
 
 def minimum_cut(graph,source,target,mode='authority',protected=()):

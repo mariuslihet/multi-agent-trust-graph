@@ -53,6 +53,7 @@ single state owner. Do not combine it with global `--data` or `--manifest`.
 
 ```powershell
 .\run.ps1 schema topology
+.\run.ps1 capabilities --port 8791
 .\run.ps1 ingest "<your-topology.json>" --port 8791
 .\run.ps1 list --port 8791
 .\run.ps1 analyze <snapshot-id> --review --port 8791
@@ -80,6 +81,16 @@ checks, explicit operator policy revisions, required-route-preserving cuts,
 bounded simple-path exploration, directed chokepoints, blast radius, capability
 matrices, scope amplification checks, temporal/context slicing, immutable
 reports, cancellable jobs, and JSON/CSV/GraphML export.
+
+The extended [core workflows](docs/core-workflows.md) add exact temporal sweeps,
+scenario matrices, reusable graph contracts, multi-route containment, scope
+attenuation, node quarantine, failure/resilience analysis, explicit snapshot
+composition, mandatory-mediator and toxic-capability policies, prospective
+operator-policy plans, batch authorization, scope-level regression, denial
+frontiers, causal handoff auditing, evidence-derived usage inventories and
+outcome reconciliation, portable offline-verifiable evidence bundles, and real
+GPU interpretation of verified reports. These are CLI/API/engine
+capabilities; dashboard assets remain unchanged.
 
 ## Verify the implementation
 

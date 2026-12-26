@@ -1,16 +1,22 @@
 """One bounded worker. Restarted work is interrupted, never silently replayed."""
 import queue,threading
 from .common import Error,redact
+from .extended import OPERATIONS
 
-def dispatch(app,operation,data,cancel_event=None):
+def operation_mapping(app):
     routes={
         'analyze':app.analysis,'diff':app.diff,'authorize':app.authorize,
         'cut':app.cut,'removal-plan':app.removal_plan,'apply-removal':app.apply_removal,
         'path':app.query,'gpu-start':app.gpu_start,'gpu-stop':app.gpu_stop,
         'revision-plan':app.revision_plan,'apply-revision':app.apply_revision,
     }
+    routes.update({name:getattr(app,method) for name,method in OPERATIONS.items()})
+    return routes
+
+def dispatch(app,operation,data,cancel_event=None):
+    routes=operation_mapping(app)
     if operation not in routes:raise Error('OPERATION','Unknown app operation')
-    if operation in {'analyze','diff','authorize','gpu-start'}:return routes[operation](**data,cancel_event=cancel_event)
+    if operation in {'analyze','diff','authorize','gpu-start'} or operation in OPERATIONS:return routes[operation](**data,cancel_event=cancel_event)
     return routes[operation](**data)
 
 class Worker:
@@ -20,7 +26,7 @@ class Worker:
             if job['status'] in {'QUEUED','RUNNING'}:app.store.job_update(job['id'],'INTERRUPTED',error=dict(code='RESTART',message='Work interrupted by restart; inspect committed records before resubmitting'))
         self.thread=threading.Thread(target=self.run,daemon=True);self.thread.start()
     def submit(self,operation,data):
-        if operation not in {'analyze','diff','authorize','cut','removal-plan','apply-removal','path','gpu-start','gpu-stop','revision-plan','apply-revision'}:raise Error('OPERATION','Unknown operation')
+        if operation not in operation_mapping(self.app):raise Error('OPERATION','Unknown operation')
         if not isinstance(data,dict):raise Error('INPUT','Operation input must be an object')
         with self.lock:
             if self.closing or self.queue.full():raise Error('BUSY','Work queue is full or shutting down')
@@ -38,7 +44,7 @@ class Worker:
         try:required=self.app.policy_control()['policy']['require_gpu']
         except Error:required=True
         with self.lock:
-            ids=[i for i,(operation,data) in self.inputs.items() if operation=='gpu-start' or operation in {'analyze','diff','authorize'} and (required or data.get('review') or isinstance(data.get('policy'),dict) and data['policy'].get('require_gpu'))]
+            ids=[i for i,(operation,data) in self.inputs.items() if operation in {'gpu-start','review-report'} or operation in {'analyze','diff','authorize','contract-run','access-batch'} and (required or data.get('review') or isinstance(data.get('policy'),dict) and data['policy'].get('require_gpu'))]
             for identifier in ids:self.events[identifier].set()
         try:
             for identifier in ids:self.cancel(identifier)

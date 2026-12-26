@@ -1,6 +1,6 @@
 """Operator policy baseline; per-request policies may only tighten its constraints."""
 from . import model
-from .common import Error,parse_json,sha
+from .common import Error,parse_json,sha,canonical
 from .graph import SEVERITY
 
 def get(app):
@@ -36,4 +36,11 @@ def resolve(app,supplied=None):
     for key in ['forbidden_crossings','required_paths']:result[key]=[list(p) for p in sorted({tuple(p) for p in baseline[key]}|{tuple(p) for p in requested[key]})]
     result['denied_scopes']=sorted(set(baseline['denied_scopes'])|set(requested['denied_scopes']))
     result['block_severity']=min([baseline['block_severity'],requested['block_severity']],key=lambda s:SEVERITY[s]);result['require_gpu']=baseline['require_gpu'] or requested['require_gpu']
+    for collection in ['route_rules','scope_combinations']:
+        if collection not in baseline and collection not in requested:continue
+        combined={r['id']:r for r in baseline.get(collection,[])}
+        for row in requested.get(collection,[]):
+            if row['id'] in combined and canonical(combined[row['id']])!=canonical(row):raise Error('POLICY_CONFLICT','Per-request rules cannot alter an enforced operator rule ID')
+            combined[row['id']]=row
+        result[collection]=[combined[k] for k in sorted(combined)]
     return model.policy(result)

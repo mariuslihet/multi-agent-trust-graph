@@ -5,6 +5,7 @@ from .client import Client
 from .common import ROOT,Error,canonical,read_file,redact
 from .jobs import dispatch
 from . import model
+from .extended import OPERATIONS
 
 def parser():
     p=argparse.ArgumentParser(description='Local multi-agent trust analysis. Actual imported data; CUDA-only AI review.')
@@ -16,10 +17,11 @@ def parser():
         sub.add_argument('--at',help='Explicit ISO-8601 evaluation time');sub.add_argument('--approval',action='append',default=[],help='Assert a locally trusted approval ID');sub.add_argument('--context',action='append',default=[],help='Context key=value')
     def policy(sub):sub.add_argument('--policy',help='Actual JSON/YAML policy file')
     s=command('serve','Open the local app');s.add_argument('--listen-port',type=int,default=8791)
-    s=command('schema','Print the input data contract without creating state');s.add_argument('kind',choices=['topology','policy','trace-event'])
+    s=command('schema','Print the input data contract without creating state');s.add_argument('kind',choices=['topology','policy','trace-event','causal-event','graph-contract','scenarios'])
     s=command('ingest','Import an actual topology JSON/YAML file');s.add_argument('file')
     s=command('trace','Audit actual JSONL handoff events against a snapshot');s.add_argument('snapshot');s.add_argument('file');policy(s)
     command('list','List imported snapshots')
+    command('capabilities','Inspect the actual registered task methods and accepted public inputs')
     command('operator-policy','Read the enforced operator policy and revision')
     s=command('policy-set','Replace the enforced operator policy with revision checking');s.add_argument('file');s.add_argument('--expected-revision',type=int,required=True)
     s=command('show','Read a verified snapshot or report');s.add_argument('id')
@@ -37,6 +39,8 @@ def parser():
     s=command('export','Export verified JSON, CSV or GraphML');s.add_argument('id');s.add_argument('--format',choices=['json','csv','graphml'],default='json');s.add_argument('--output')
     command('verify','Verify SQLite and JSONL audit witnesses');command('status','Show actual local app status');command('gpu-start','Verify pins and load all model layers on CUDA');command('gpu-stop','Unload this app GPU process');command('jobs','List actual durable jobs')
     s=command('job','Inspect an actual job');s.add_argument('id');s=command('cancel','Cancel a live queued/running job');s.add_argument('id')
+    from .extended_cli import register
+    register(command,context,policy)
     return p
 
 def main(argv=None):
@@ -46,6 +50,11 @@ def main(argv=None):
         if c=='schema':
             from .schemas import schema
             print(json.dumps(schema(args.kind),indent=2));return
+        if c=='verify-bundle':
+            if port is not None:raise Error('CLI_STATE','Offline verification reads an actual local JSON export; omit --port')
+            from .evidence import verify
+            from .common import parse_json
+            result=verify(parse_json(read_file(args.file,33554432)),args.expected_head);print(json.dumps(result,indent=2));return
         if port is not None and (args.data is not None or args.manifest is not None):raise Error('CLI_STATE','Do not combine live --port with --data or --manifest')
         if c=='serve':
             if port is not None:raise Error('PORT','Use serve --listen-port to choose the listening port')
@@ -66,6 +75,7 @@ def main(argv=None):
             raw=read_file(args.file)
             result=client.request('/api/source-check',dict(snapshot=args.snapshot,filename=Path(args.file).name,text=raw.decode('utf-8'))) if client else app.source_check(args.snapshot,raw,Path(args.file).name)
         elif c=='list':result=client.get('snapshots') if client else dict(snapshots=app.snapshots())
+        elif c=='capabilities':result=client.capabilities() if client else app.capabilities()
         elif c=='operator-policy':result=client.get('operator-policy') if client else app.policy_control()
         elif c=='policy-set':
             p=model.parse(read_file(args.file,65536),args.file)
@@ -102,7 +112,10 @@ def main(argv=None):
                     context[k]=v
                 data.update(at=args.at,approvals=args.approval,context=context)
             if hasattr(args,'policy'):data['policy']=model.parse(read_file(args.policy),args.policy) if args.policy else None
-            if c=='analyze':data.update(review=args.review,question=args.question,finding_key=args.finding_key)
+            if c in OPERATIONS:
+                from .extended_cli import prepare
+                data=prepare(args,data)
+            elif c=='analyze':data.update(review=args.review,question=args.question,finding_key=args.finding_key)
             elif c=='path':data.update(source=args.source,target=args.target,mode=args.mode,scope=args.scope,all_paths=args.all_paths,hops=args.hops,limit=args.limit)
             elif c=='cut':data.update(source=args.source,target=args.target,mode=args.mode,protected=args.protect)
             elif c=='removal-plan':data['edges']=args.edge
@@ -113,7 +126,7 @@ def main(argv=None):
             operation='diff' if c=='gate' else c
             result=client.task(operation,**data) if client else dispatch(app,operation,data)
         payload=result.get('payload',result)
-        if c in {'analyze','diff','gate','authorize','trace','source-check'} and payload.get('gate_decision',payload.get('decision')) in {'BLOCK','DENY'}:exitcode=2
+        if c in {'analyze','diff','gate','authorize','trace','source-check'}|set(OPERATIONS) and (payload.get('gate_decision',payload.get('decision')) in {'BLOCK','DENY'} or payload.get('applicable') is False):exitcode=2
         print(json.dumps(result,indent=2,ensure_ascii=True))
     except (Error,ValueError,TypeError,KeyError,OSError) as error:
         print(json.dumps(dict(code=getattr(error,'code','ERROR'),error=redact(error))));exitcode=2

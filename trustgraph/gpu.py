@@ -4,7 +4,7 @@ from pathlib import Path
 from .common import Error,canonical,redact,parse_json,sha
 class Cancelled(Error):
     def __init__(self):super().__init__('CANCELLED','GPU work was cancelled')
-PROMPT_VERSION='trust-graph-v2'
+PROMPT_VERSION='trust-graph-v3'
 
 def sha_file(path):
     with open(path,"rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
@@ -75,6 +75,9 @@ class GPU:
     def review(self,evidence,question,cancel_event=None):
         started=time.perf_counter();finished=threading.Event();timer=None
         schema=dict(type='object',properties=dict(response=dict(type='string'),concerns=dict(type='array',items=dict(type='string')),finding_keys=dict(type='array',items=dict(type='string')),recommendation=dict(type='string',enum=['BLOCK','REVIEW','NO_ADDITIONAL_CONCERN'])),required=['response','concerns','finding_keys','recommendation'],additionalProperties=False)
+        schema['properties']['response']['maxLength']=2400
+        schema['properties']['concerns'].update(maxItems=4,items=dict(type='string',maxLength=400))
+        schema['properties']['finding_keys'].update(maxItems=4,uniqueItems=True)
         allowed_keys=sorted({f['key'] for f in evidence.get('findings',[])})
         if allowed_keys:schema['properties']['finding_keys']['items']['enum']=allowed_keys
         else:schema['properties']['finding_keys']['maxItems']=0
@@ -89,9 +92,10 @@ class GPU:
                         if cancel_event is not None and cancel_event.is_set():self.close();return
                 monitor=threading.Thread(target=stop,daemon=True);monitor.start()
                 timer=threading.Timer(self.timeout,self.close);timer.daemon=True;timer.start()
-                body=dict(messages=[dict(role='system',content=system),dict(role='user',content=payload)],temperature=0,max_tokens=900,stream=True,response_format=dict(type='json_schema',json_schema=dict(name='graph_review',strict=True,schema=schema)))
+                concise_system=system+' Keep the response under 160 words, with at most four short concerns and four distinct relevant finding IDs. Complete the JSON object before stopping.'
+                body=dict(messages=[dict(role='system',content=concise_system),dict(role='user',content=payload)],temperature=0,max_tokens=1200,stream=True,response_format=dict(type='json_schema',json_schema=dict(name='graph_review',strict=True,schema=schema)))
                 request=urllib.request.Request(self.base+'/v1/chat/completions',data=canonical(body).encode(),headers={'Authorization':'Bearer '+self.key,'Content-Type':'application/json'})
-                raw='';timings={}
+                raw='';timings={};finish_reason=None
                 with self.opener.open(request,timeout=self.timeout) as stream:
                     for line in stream:
                         if len(line)>32768:raise Error('MODEL_OUTPUT','Model stream line exceeds bound')
@@ -101,17 +105,21 @@ class GPU:
                         event=json.loads(value)
                         if 'error' in event:raise Error('MODEL_OUTPUT','Model returned an inference error')
                         timings=event.get('timings',timings)
-                        for item in event.get('choices',[]):raw+=item.get('delta',{}).get('content','') or ''
+                        for item in event.get('choices',[]):
+                            raw+=item.get('delta',{}).get('content','') or ''
+                            if item.get('finish_reason') is not None:finish_reason=item['finish_reason']
                         if len(raw)>12000:raise Error('MODEL_OUTPUT','Generated output exceeds bound')
+                if finish_reason=='length':raise Error('MODEL_OUTPUT_LIMIT','Actual model generation reached its token limit before a complete bounded answer')
                 obj=parse_json(raw)
-                if set(obj)!=set(schema['required']) or not isinstance(obj['response'],str) or not obj['response'].strip() or len(obj['response'])>7000 or obj['recommendation'] not in {'BLOCK','REVIEW','NO_ADDITIONAL_CONCERN'}:raise Error('MODEL_OUTPUT','Invalid structured model result')
+                if set(obj)!=set(schema['required']) or not isinstance(obj['response'],str) or not obj['response'].strip() or len(obj['response'])>2400 or obj['recommendation'] not in {'BLOCK','REVIEW','NO_ADDITIONAL_CONCERN'}:raise Error('MODEL_OUTPUT','Invalid structured model result')
                 for key in ['concerns','finding_keys']:
-                    if not isinstance(obj[key],list) or len(obj[key])>32 or any(not isinstance(v,str) or len(v)>1200 for v in obj[key]):raise Error('MODEL_OUTPUT','Invalid bounded model list')
+                    if not isinstance(obj[key],list) or len(obj[key])>4 or any(not isinstance(v,str) or len(v)>(400 if key=='concerns' else 64) for v in obj[key]):raise Error('MODEL_OUTPUT','Invalid bounded model list')
+                if len(set(obj['finding_keys']))!=len(obj['finding_keys']):raise Error('MODEL_OUTPUT','Duplicate finding references')
                 allowed={f['key'] for f in evidence.get('findings',[])}
                 if set(obj['finding_keys'])-allowed:raise Error('MODEL_OUTPUT','Model cited an unknown finding')
                 if cancel_event is not None and cancel_event.is_set():raise Cancelled()
                 obj['response']=redact(obj['response']);obj['concerns']=[redact(x) for x in obj['concerns']]
-                return dict(status='AVAILABLE',answer=obj,provenance=dict(self.meta),request_sha256=sha(dict(system=system,payload=payload,schema=schema)),latency_ms=round((time.perf_counter()-started)*1000,2),timings=timings)
+                return dict(status='AVAILABLE',answer=obj,provenance=dict(self.meta),request_sha256=sha(dict(system=concise_system,payload=payload,schema=schema)),latency_ms=round((time.perf_counter()-started)*1000,2),timings=timings)
             except Exception as error:
                 self.close()
                 if cancel_event is not None and cancel_event.is_set():raise Cancelled() from error

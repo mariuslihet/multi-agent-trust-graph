@@ -10,6 +10,10 @@
 | [controls.py](../trustgraph/controls.py) | Enforced operator policy, revision checks and restrictive request-policy merging |
 | [app.py](../trustgraph/app.py) | Serialized analysis, authorization, comparison, remediation and export services |
 | [revisions.py](../trustgraph/revisions.py), [traces.py](../trustgraph/traces.py) | Atomic topology edits, source drift and actual supplied-event auditing |
+| [assessments.py](../trustgraph/assessments.py), [investigation.py](../trustgraph/investigation.py) | Exact temporal/scenario checks, contracts, prospective policies, route diagnostics and capability regression |
+| [containment.py](../trustgraph/containment.py), [resilience.py](../trustgraph/resilience.py) | Joint route containment, scope attenuation, quarantine, explicit composition and edge-failure connectivity |
+| [route_rules.py](../trustgraph/route_rules.py), [access_workflows.py](../trustgraph/access_workflows.py), [causal.py](../trustgraph/causal.py) | Enforced route/capability rules, batched access decisions, observed usage and causal log validation |
+| [evidence.py](../trustgraph/evidence.py), [workflow_support.py](../trustgraph/workflow_support.py), [extended.py](../trustgraph/extended.py) | Bound workflow records, guarded publication, portable dependency evidence and offline verification |
 | [gpu.py](../trustgraph/gpu.py) | Pinned offline CUDA startup, bounded actual inference and validated generated explanations |
 | [jobs.py](../trustgraph/jobs.py) | Bounded work queue, cancellation, immediate GPU stop and restart interruption |
 | [web.py](../trustgraph/web.py), [client.py](../trustgraph/client.py) | Authenticated loopback API and standard-library client |

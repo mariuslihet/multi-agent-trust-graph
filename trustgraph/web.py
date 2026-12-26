@@ -49,6 +49,7 @@ def make_server(directory=None,port=8791,manifest=None):
                         if key not in query or len(query[key])!=1:raise Error('INPUT','Missing query parameter '+key)
                         return query[key][0]
                     if url.path=='/api/status':return self.send(app.status())
+                    if url.path=='/api/capabilities':return self.send(app.capabilities())
                     if url.path=='/api/snapshots':return self.send(dict(snapshots=app.snapshots(),total=app.store.count('snapshot'),limit=100))
                     if url.path=='/api/verify':return self.send(app.store.integrity())
                     if url.path=='/api/operator-policy':return self.send(app.policy_control())

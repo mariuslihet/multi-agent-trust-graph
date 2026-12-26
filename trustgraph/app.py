@@ -9,6 +9,7 @@ from .common import ROOT,Error,canonical,clean_text,now,parse_json,read_file,red
 from .graph import Graph,SEVERITY,analyze,chokepoints,minimum_cut,preserving_cut
 from .store import Store
 from .gpu import GPU
+from .extended import ExtendedWorkflows
 from functools import wraps
 
 def serialized(method):
@@ -18,16 +19,16 @@ def serialized(method):
     return call
 
 def evaluation(at=None,approvals=None,context=None):
-    at=at or now();from .common import timestamp
+    at=now() if at is None else at;from .common import timestamp
     at=timestamp(at).isoformat().replace('+00:00','Z')
-    approvals=model.strings(approvals or [],64)
+    approvals=model.strings([] if approvals is None else approvals,64)
     for a in approvals:model.ident(a)
     context={} if context is None else context
     if not isinstance(context,dict) or len(context)>8:raise Error('CONTEXT','At most eight context labels are supported')
     context={model.ident(k):clean_text(v,'Context value',96) for k,v in context.items()}
     return dict(at=at,approvals=approvals,context=context)
 
-class App:
+class App(ExtendedWorkflows):
     def __init__(self,directory=None,manifest=None):
         self.store=Store(directory or ROOT/'data');self.lock=threading.RLock();self._gpu=None;self.manifest=Path(manifest or ROOT/'local-gpu.json');self.closed=False
     def close(self):
@@ -50,6 +51,20 @@ class App:
             value={k:v for k,v in job.items() if k!='result'};result=job.get('result')
             value['result']=dict(id=result['id'],kind=result['kind']) if isinstance(result,dict) and 'id' in result and 'kind' in result else None;jobs.append(value)
         return dict(audit=self.store.verify(),gpu=dict(self._gpu.meta) if self._gpu else dict(state='not loaded'),snapshots=self.store.count('snapshot'),analyses=self.store.count('analysis'),operator_policy=self.policy_control(),jobs=jobs,jobs_list_limit=100,limits=dict(nodes=128,edges=512,file_bytes=1048576),state_directory=str(self.store.directory))
+    def capabilities(self):
+        import inspect
+        from .jobs import operation_mapping
+        operations=[]
+        for name,method in sorted(operation_mapping(self).items()):
+            signature=inspect.signature(method);parameters=[];evaluation_context=False
+            for parameter in signature.parameters.values():
+                if parameter.kind==inspect.Parameter.VAR_KEYWORD:evaluation_context=True;continue
+                if parameter.name=='cancel_event':continue
+                field=dict(name=parameter.name,required=parameter.default is inspect.Parameter.empty)
+                if parameter.default is not inspect.Parameter.empty:field['default']=parameter.default
+                parameters.append(field)
+            operations.append(dict(operation=name,parameters=parameters,evaluation_context=['at','approvals','context'] if evaluation_context else []))
+        return dict(protocol='trustgraph-local-v1',operations=operations,operation_count=len(operations),coverage='Derived from the actual registered task methods. Internal cancellation parameters and what-if removal filters are not public evaluation inputs.')
     def ingest(self,path=None,raw=None,filename=None):
         if path is not None:
             raw=read_file(path);filename=Path(path).name
@@ -87,14 +102,16 @@ class App:
     def resolve_policy(self,supplied=None):
         from .controls import resolve
         return resolve(self,supplied)
-    def graph(self,identifier,at=None,approvals=None,context=None,removed=()):
+    def graph(self,identifier,at=None,approvals=None,context=None,**extra):
+        if extra:raise Error('EVALUATION','Only at, approvals and context are public evaluation inputs; use an explicit bound plan for what-if edge removals')
         ev=evaluation(at,approvals,context);snapshot=self.snapshot(identifier)
-        return snapshot,Graph(snapshot['payload']['topology'],**ev,removed=removed),ev
+        return snapshot,Graph(snapshot['payload']['topology'],**ev),ev
     def query(self,snapshot,source,target,mode='authority',scope=None,all_paths=False,hops=8,limit=100,**ev):
+        model.boolean(all_paths)
         _,graph,context=self.graph(snapshot,**ev)
         if scope is not None:clean_text(scope,'Scope',96)
-        result=graph.paths(source,target,mode,hops,limit) if all_paths else dict(path=graph.shortest(source,target,mode,scope))
-        return dict(result,snapshot=snapshot,evaluation=context,dominators=chokepoints(graph,source,target,mode))
+        result=graph.paths(source,target,mode,hops,limit,scope=scope) if all_paths else dict(path=graph.shortest(source,target,mode,scope))
+        return dict(result,snapshot=snapshot,evaluation=context,dominators=chokepoints(graph,source,target,mode,scope))
     def _review(self,snapshot,result,question,finding_key=None,cancel_event=None):
         if not isinstance(question,str):raise Error('QUESTION','Enter an actual question')
         clean_text(question.replace('\r',' ').replace('\n',' ').replace('\t',' '),'Question',2000)
@@ -111,6 +128,7 @@ class App:
         return self.gpu.review(evidence,question,cancel_event)
     @serialized
     def analysis(self,snapshot,policy=None,review=False,question='Explain the actual dangerous paths and the least-privilege ways to remove them.',finding_key=None,cancel_event=None,**ev):
+        model.boolean(review)
         started=time.perf_counter();control=self.policy_control();p=self.resolve_policy(policy);stored,g,context=self.graph(snapshot,**ev);result=analyze(g,p)
         result.update(snapshot=snapshot,snapshot_sha256=stored['sha256'],policy=p,policy_sha256=sha(p),operator_control=control,evaluation=context,algorithm_ms=round((time.perf_counter()-started)*1000,3))
         for f in result['findings']:f['id']=uid()
@@ -127,6 +145,17 @@ class App:
             if key in p:self.snapshot(p[key])
         for key in ['analysis','baseline_analysis','candidate_analysis']:
             if p.get(key):self.store.get(p[key],'analysis')
+        for key in ['contract','source_report']:
+            if p.get(key):
+                dependency=self.store.get(p[key])
+                if key=='contract' and dependency['kind']!='graph_contract':raise Error('REFERENCE','Contract reference has an invalid record type')
+                if p.get(key+'_sha256') and dependency['sha256']!=p[key+'_sha256']:raise Error('REFERENCE','Source report digest differs')
+                if dependency['payload'].get('snapshot'):self.snapshot(dependency['payload']['snapshot'])
+        for source in p.get('sources',[]):
+            if self.snapshot(source['id'])['sha256']!=source['sha256']:raise Error('REFERENCE','Composition source digest differs')
+        for reference in p.get('reports',[]):
+            source=self.store.get(reference)
+            if source['payload'].get('snapshot'):self.snapshot(source['payload']['snapshot'])
         return record
     @serialized
     def cut(self,snapshot,source,target,mode='authority',protected=None,policy=None,**ev):
@@ -200,7 +229,7 @@ class App:
         return self.store.put('authorization',value)
     def export(self,identifier,format='json'):
         r=self.report(identifier);p=r['payload']
-        if format=='json':return (json.dumps(r,indent=2,ensure_ascii=True)+'\n').encode(),'application/json'
+        if format=='json':return ((canonical(r) if r['kind']=='evidence_bundle' else json.dumps(r,indent=2,ensure_ascii=True))+'\n').encode(),'application/json'
         if format=='csv':
             rows=p.get('findings',[]);out=io.StringIO(newline='');writer=csv.writer(out);writer.writerow(['key','kind','severity','source','target','hops','edge_ids'])
             def cell(v):

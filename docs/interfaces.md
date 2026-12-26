@@ -1,5 +1,10 @@
 # CLI and local API
 
+The [extended core workflow reference](core-workflows.md) documents additional
+named task operations, input contracts and their exact limits. They use the
+same authenticated `/api/task`, report/export, cancellation and client interfaces
+as the original engine. `verify-bundle` performs standalone offline verification.
+
 Run `python launch.py --help` or `<command> --help` for exact arguments.
 All live commands use `--port 8791`. Direct commands take global `--data` and
 `--manifest` before the command. Do not mix direct state arguments with a live
@@ -29,6 +34,7 @@ port. `schema` prints the input contract without opening state.
 | `export <id> --format json\|csv\|graphml [--output <new-file>]` | Export actual verified data; never overwrite an existing output |
 | `verify` | Verify records, indexed graph/source data, jobs, SQLite and audit |
 | `status` | Read actual state and GPU provenance |
+| `capabilities` | Discover registered worker operations and accepted named inputs |
 | `gpu-start` / `gpu-stop` | Load verified full CUDA layers / unload this app's model |
 | `jobs` / `job <id>` / `cancel <id>` | Inspect or cancel actual work |
 
@@ -52,6 +58,11 @@ Policy fields: integer version 1; `max_delegation_hops` (1–16),
 (zone-ID pairs), `denied_scopes`, `required_paths` (authority node-ID pairs),
 `block_severity` and `require_gpu`. Unknown fields/zones are refused. Optional
 request fields inherit the documented default policy before restrictive merging.
+
+Optional `route_rules` enforce prohibited routes or mandatory mediation on every
+scoped route. Optional `scope_combinations` prohibit selected actors from
+reaching a declared combination of capabilities. Their IDs cannot be replaced
+by weaker request-policy definitions. See the [complete rule contracts](core-workflows.md#enforced-route-and-capability-policies).
 
 Any deterministic finding at/above the effective severity threshold blocks.
 A GPU `BLOCK` recommendation can add a block; a model recommendation cannot
@@ -78,6 +89,7 @@ can use `text`. Policy, trace and source-check routes accept the same byte form.
 | Method / route | Data / result |
 | --- | --- |
 | `GET /api/status` | Actual GPU, counts, audit and recent job metadata |
+| `GET /api/capabilities` | Actual registered task names, inputs and evaluation-context fields |
 | `GET /api/snapshots` | Recent snapshots plus actual total/limit |
 | `GET /api/snapshot?id=…` | Verified normalized topology/source receipt |
 | `GET /api/report?id=…` | Verified immutable report |
@@ -94,8 +106,12 @@ can use `text`. Policy, trace and source-check routes accept the same byte form.
 | `POST /api/cancel` | `{id}` cancel a job |
 | `POST /api/gpu-stop` | `{}` immediately stop this app's model and cancel pending model work |
 
-Task operations: `analyze`, `diff`, `authorize`, `path`, `cut`, `removal-plan`,
+Base task operations: `analyze`, `diff`, `authorize`, `path`, `cut`, `removal-plan`,
 `apply-removal`, `revision-plan`, `apply-revision`, `gpu-start`, `gpu-stop`.
+The [extended core workflows](core-workflows.md) add 23 task types for assessment,
+containment, policies, access evidence and investigation. Discover all 34 from
+`GET /api/capabilities` or `Client.capabilities()`; discovery reflects the running
+backend rather than a static list.
 Inputs use the same named arguments as the application service, with `snapshot`,
 `baseline`, `candidate`, `source`, `target`, `policy`, `at`, `approvals`,
 `context` and operation-specific fields. Plan publication uses `plan` and

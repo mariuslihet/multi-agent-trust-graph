@@ -98,3 +98,84 @@ pruned publication, route verification, lossless GraphML round-trip and JSONL
 trace denial, then verified **13 stored records**. This needed no AI inference;
 its deterministic results are not model-answer substitutes. Evidence remains
 in `data/final-cli-proof/validation.json`, outside the working database.
+
+## Core workflow expansion — 2026-12-26
+
+This iteration adds 25 CLI commands and 23 durable task types. The CLI now
+contains 52 commands, and actual backend discovery exposes 34 worker operations.
+The engine additions and their exact input contracts are documented in
+[core workflows](core-workflows.md). Dashboard source files are byte-for-byte
+unchanged from the beginning of this iteration.
+
+The initial expanded full run passed **143 tests in 234.24 seconds**, with all
+actual CUDA and Chrome integrations enabled and no skips. After an exact
+scope-projection lower bound was added to containment, the next full run passed
+**145 tests in 244.26 seconds**, again with the real integrations enabled. That
+second run precedes the final usage-outcome reconciliation addition; its count
+is not claimed to cover later source changes. The final same-source result is
+recorded below after completion.
+
+The new GPU checks create actual graph contracts and source reports, obtain
+generated interpretation from the pinned local Qwen2.5-7B-Instruct-Q4_K_M,
+verify **29/29 layers offloaded to GPU**, and stop an active report review without
+automatic reload or a partial report. Prompt `trust-graph-v3` bounds generated
+answers and actual citations. An earlier real inference reached its token limit
+and correctly returned unavailable with its actual incomplete output rejected;
+no answer was substituted to make that check pass.
+
+Focused checks exercise actual CLI processes, authenticated loopback requests,
+durable task records, operator-plan activation, byte-backed JSONL causal auditing,
+source-bound publication and offline bundle verification. The offline verifier
+test supplies a nonexistent state directory and verifies that it remains absent.
+Scoped containment is independently compared with exhaustive original-edge
+removal across authority, data and delegation projections, including protected
+edges. Duplicate event imports are reconciled without multiplying evidence.
+
+A separate actual capacity run used an explicitly declared **128-node,
+512-edge** input in isolated test state. It evaluated 16 resilience routes in
+**0.608 seconds**, each with 16 original-edge-disjoint paths; all 512 individual
+edge failures in **0.732 seconds**; 64 exact temporal intervals in **0.613
+seconds**; and 32 actual context/time scenarios in **0.330 seconds**. Unscoped
+and scoped 16-edge containment completed in **0.136** and **0.145 seconds**,
+respectively, both with a proven lower bound of 16 and 17 search states. These
+are measured test-input executions on this host, not production observations,
+runtime availability estimates or general performance guarantees. Evidence is
+in `data/core-expansion-capacity-final/measurements.json`. The capacity run
+instantiated no model. Larger constrained searches still expose their bounds
+and cannot publish an incomplete result.
+
+All 52 CLI help commands, six exported input schemas, Python syntax, local
+documentation links, portable documentation paths and patch formatting passed.
+Live queries verified the final backend at the documented local port with zero
+snapshots, zero analyses, valid full-store integrity and the app's model unloaded.
+No test topology or report was imported into that working state. Source hashes
+and dashboard baseline comparisons are in `data/core-expansion-quality.json`;
+live observations are in `data/core-expansion-live-ready.json`. These ignored
+artifacts contain actual local evidence and are not seeded application data.
+No commit, push or remote change was performed during this iteration.
+
+The actual PowerShell launcher also passed capability discovery, schema export
+and full live integrity checks when invoked from a separate working directory
+whose name contains spaces. These responses are preserved under
+`data/launcher validation with spaces`. Public operations refuse unrecorded
+internal edge-removal filters. Malformed optional preservation/conflict inputs
+fail instead of silently becoming empty requirements. Request-policy comparison
+reports optional constraint additions and removals without activating either
+request policy.
+
+### Final same-source result
+
+**170 tests passed in 244.24 seconds**, with all actual CUDA and Chrome checks
+enabled and **no skips**. This run covers the final functional source, including
+scope-aware containment lower bounds, outcome reconciliation, optional policy
+comparison and malformed preservation/conflict-input refusal. It follows the
+earlier 152-test integration run; no source change after this final run is
+claimed as tested by it. The retained output is
+`data/core-expansion-suite-final.log`, and the tested state is isolated under
+`data/test-final-core-complete`.
+
+The final handoff captures source hashes, actual GPU provenance, measured
+capacity evidence, command/schema checks and the unchanged working audit head
+in `data/core-expansion-handoff.json`. The working service remains available
+at the documented local port, with its GPU model stopped and no imported test
+topology. No changes were committed or pushed.

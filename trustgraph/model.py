@@ -118,8 +118,14 @@ def topology(value):
     return dict(version=1,name=name,zones=[zones[x] for x in sorted(zones)],nodes=[nodes[x] for x in sorted(nodes)],edges=[edges[x] for x in sorted(edges)])
 
 DEFAULT_POLICY=dict(version=1,max_delegation_hops=4,min_entry_tier=1,sensitive_threshold=2,forbidden_crossings=[],denied_scopes=[],required_paths=[],block_severity='HIGH',require_gpu=False)
+def policy_scopes(value):
+    result=set(value.get('denied_scopes',[]))
+    result.update(r['scope'] for r in value.get('route_rules',[]) if 'scope' in r)
+    for row in value.get('scope_combinations',[]):result.update(row['scopes'])
+    return result
+
 def policy(value=None):
-    value=DEFAULT_POLICY if value is None else value;fields(value,{'version'},set(DEFAULT_POLICY)-{'version'})
+    value=DEFAULT_POLICY if value is None else value;fields(value,{'version'},set(DEFAULT_POLICY)-{'version'}|{'route_rules','scope_combinations'})
     result=dict(DEFAULT_POLICY,**value)
     if type(result['version'])is not int or result['version']!=1:raise Error('POLICY','Policy version must be 1')
     integer(result['max_delegation_hops'],1,16,'Delegation depth');integer(result['min_entry_tier'],0,3,'Entry tier');integer(result['sensitive_threshold'],1,3,'Sensitive threshold')
@@ -130,4 +136,34 @@ def policy(value=None):
         for pair in result[key]:
             if not isinstance(pair,list) or len(pair)!=2:raise Error('POLICY','Use pairs of IDs')
             for x in pair:ident(x)
+    for collection in ['route_rules','scope_combinations']:
+        if collection not in result:continue
+        rows=result[collection]
+        if not isinstance(rows,list) or len(rows)>32:raise Error('POLICY','At most 32 '+collection+' constraints')
+        normalized=[];seen=set()
+        for row in rows:
+            if collection=='route_rules':
+                fields(row,{'id','source','target','mode','effect'},{'scope','via','severity'});r=dict(row,severity=row.get('severity','HIGH'))
+                ident(r['source']);ident(r['target'])
+                if r['source']==r['target'] or r['mode'] not in {'authority','data','delegation'} or r['effect'] not in {'deny','require_via'}:raise Error('POLICY','Invalid route constraint endpoints, projection or effect')
+                if 'scope' in r:
+                    clean_text(r['scope'],'Policy scope',96)
+                    if r['scope']=='*':raise Error('POLICY','Use a concrete scope or omit it for structural paths')
+                if r['effect']=='require_via':
+                    if not isinstance(r.get('via'),list) or not 1<=len(r['via'])<=16 or len(set(r['via']))!=len(r['via']):raise Error('POLICY','A mediation rule requires 1–16 distinct interior node IDs')
+                    for n in r['via']:
+                        ident(n)
+                        if n in {r['source'],r['target']}:raise Error('POLICY','A mediation node must be interior to the requested route')
+                elif 'via' in r:raise Error('POLICY','A deny rule does not accept mediation nodes')
+            else:
+                fields(row,{'id','scopes'},{'severity','actors'});r=dict(row,scopes=strings(row['scopes'],8),severity=row.get('severity','HIGH'))
+                if len(r['scopes'])<2 or '*' in r['scopes']:raise Error('POLICY','A toxic combination needs 2–8 concrete scopes')
+                if 'actors' in r:
+                    if not isinstance(r['actors'],list) or not 1<=len(r['actors'])<=32 or len(set(r['actors']))!=len(r['actors']):raise Error('POLICY','Use 1–32 distinct explicit actor IDs')
+                    for actor in r['actors']:ident(actor)
+                    r['actors']=sorted(r['actors'])
+            ident(r['id'])
+            if r['id'] in seen or r['severity'] not in {'LOW','MEDIUM','HIGH','CRITICAL'}:raise Error('POLICY','Duplicate rule ID or unknown severity')
+            seen.add(r['id']);normalized.append(r)
+        result[collection]=sorted(normalized,key=lambda r:r['id'])
     return parse_json(canonical(result))

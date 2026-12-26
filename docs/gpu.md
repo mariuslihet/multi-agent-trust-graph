@@ -40,6 +40,13 @@ deadline; output is bounded and parsed against the actual JSON schema.
 Finding references are constrained to IDs in the actual supplied evidence.
 No invalid model output is repaired into a fabricated response.
 
+Prompt `trust-graph-v3` requests a concise generated answer. The generation limit
+is 1,200 tokens; the validated answer is limited to 2,400 characters, at most four
+bounded concerns and four distinct actual finding references. A runtime response
+that reaches its token limit is explicitly unavailable rather than accepted as
+partial JSON. Report interpretation uses the same real runtime and cannot turn
+a blocked source report or failed prospective policy check into a passing gate.
+
 ```powershell
 .\run.ps1 gpu-start --port 8791
 .\run.ps1 analyze <actual-snapshot-id> --review --port 8791
