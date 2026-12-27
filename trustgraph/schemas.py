@@ -16,12 +16,27 @@ POLICY=obj(['version'],dict(version={'const':1},max_delegation_hops=integer(1,16
 ROUTE_RULE=obj(['id','source','target','mode','effect'],dict(id=ID,source=ID,target=ID,mode={'enum':['authority','data','delegation']},effect={'enum':['deny','require_via']},scope={'type':'string','minLength':1,'maxLength':96},via=dict(type='array',items=ID,minItems=1,maxItems=16,uniqueItems=True),severity={'enum':['LOW','MEDIUM','HIGH','CRITICAL']}))
 SCOPE_COMBINATION=obj(['id','scopes'],dict(id=ID,scopes=dict(SCOPES,minItems=2,maxItems=8),actors=dict(type='array',items=ID,minItems=1,maxItems=32,uniqueItems=True),severity={'enum':['LOW','MEDIUM','HIGH','CRITICAL']}))
 POLICY['properties'].update(route_rules=dict(type='array',items=ROUTE_RULE,maxItems=32),scope_combinations=dict(type='array',items=SCOPE_COMBINATION,maxItems=32))
+CAPABILITY_BOUNDARY=obj(['id','actors','targets','scopes'],dict(id=ID,actors=dict(type='array',items=ID,minItems=1,maxItems=32,uniqueItems=True),targets=dict(type='array',items=ID,minItems=1,maxItems=64,uniqueItems=True),scopes=dict(SCOPES,minItems=1,maxItems=8),severity={'enum':['LOW','MEDIUM','HIGH','CRITICAL']}))
+POLICY['properties']['capability_boundaries']=dict(type='array',items=CAPABILITY_BOUNDARY,maxItems=32)
 TRACE=obj(['id','time','edge','source','target','scope'],dict(id=ID,time={'type':'string','format':'date-time'},edge=ID,source=ID,target=ID,scope={'type':'string','minLength':1,'maxLength':96},approvals=dict(type='array',items=ID,maxItems=64,uniqueItems=True),context=CONTEXT,outcome={'enum':['attempted','allowed','denied']}))
 CAUSAL=obj(TRACE['required']+['session'],dict(TRACE['properties'],session=ID,caused_by={'type':['string','null']}))
 ASSERTION=obj(['id','source','target','reachable'],dict(id=ID,source=ID,target=ID,reachable=BOOL,mode={'enum':['authority','data','delegation']},scope={'type':'string','minLength':1,'maxLength':96},max_hops=integer(0,128),via=dict(type='array',items=ID,maxItems=16,uniqueItems=True)))
 CONTRACT=obj(['version','assertions'],dict(version={'const':1},assertions=dict(type='array',items=ASSERTION,minItems=1,maxItems=32)))
 SCENARIO=obj(['id'],dict(id=ID,at={'type':'string','format':'date-time'},approvals=dict(type='array',items=ID,maxItems=64,uniqueItems=True),context=CONTEXT))
+ACCESS_REQUEST=obj(['id','source','target','scope'],dict(id=ID,source=ID,target=ID,scope={'type':'string','minLength':1,'maxLength':96}))
+MERGE_RESOLUTION=obj(['kind','id','take'],dict(kind={'enum':['zones','nodes','edges']},id=ID,take={'enum':['base','left','right','delete']}))
+LIFETIME_CHANGE=obj(['edge'],dict(edge=ID,not_before={'type':'string','format':'date-time'},expires_at={'type':'string','format':'date-time'}))
+LIFETIME_CHANGE['minProperties']=2
+ABLATION_CONTROL=obj(['collection','id'],dict(collection={'enum':['route_rules','scope_combinations','capability_boundaries','denied_scopes']},id={'type':'string','minLength':1,'maxLength':96}))
+CONTROL_CHANGE=obj(['edge'],dict(edge=ID,approval=ID,context=dict(CONTEXT,minProperties=1)))
+CONTROL_CHANGE['minProperties']=2
+ASSERTION_SELECTOR=obj(['kind','id'],dict(kind={'enum':['approval','context']},id=ID))
+FAILURE_SELECTOR=obj(['kind','id'],dict(kind={'enum':['node','edge']},id=ID))
+FAILURE_ROUTE=obj(['source','target'],dict(source=ID,target=ID,mode={'enum':['authority','data','delegation']},scope={'type':'string','minLength':1,'maxLength':96}))
+SCHEMA_KINDS=['topology','policy','trace-event','causal-event','graph-contract','scenarios','access-requests','capability-boundaries','merge-resolutions','lifetime-changes','ablation-controls','control-changes','assertion-selectors','failure-sweep']
 def schema(kind):
     values={'topology':TOPOLOGY,'policy':POLICY,'trace-event':TRACE,'causal-event':CAUSAL,'graph-contract':CONTRACT,'scenarios':dict(type='array',items=SCENARIO,minItems=1,maxItems=32)}
+    values.update({'access-requests':dict(type='array',items=ACCESS_REQUEST,minItems=1,maxItems=64),'capability-boundaries':dict(type='array',items=CAPABILITY_BOUNDARY,minItems=1,maxItems=32),'merge-resolutions':dict(type='array',items=MERGE_RESOLUTION,maxItems=672),'lifetime-changes':dict(type='array',items=LIFETIME_CHANGE,minItems=1,maxItems=32),'ablation-controls':dict(type='array',items=ABLATION_CONTROL,minItems=1,maxItems=32)})
+    values.update({'control-changes':dict(type='array',items=CONTROL_CHANGE,minItems=1,maxItems=32),'assertion-selectors':dict(type='array',items=ASSERTION_SELECTOR,minItems=1,maxItems=32),'failure-sweep':obj(['routes','failures'],dict(routes=dict(type='array',items=FAILURE_ROUTE,minItems=1,maxItems=16),failures=dict(type='array',items=FAILURE_SELECTOR,minItems=1,maxItems=16)))})
     if kind not in values:raise ValueError('Unknown schema')
     return {'$schema':'https://json-schema.org/draft/2020-12/schema','title':'Trust Graph '+kind,**values[kind]}

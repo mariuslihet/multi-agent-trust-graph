@@ -50,6 +50,14 @@ def make_server(directory=None,port=8791,manifest=None):
                         return query[key][0]
                     if url.path=='/api/status':return self.send(app.status())
                     if url.path=='/api/capabilities':return self.send(app.capabilities())
+                    if url.path=='/api/records':
+                        query=parse_qs(url.query,keep_blank_values=True)
+                        if set(query)-{'kind','snapshot','after','limit','watermark'}:raise Error('INPUT','Unknown record catalog filter')
+                        options={key:one(key) for key in query}
+                        if any(value=='' for value in options.values()):raise Error('INPUT','Record catalog filters cannot be empty')
+                        for key in ['after','limit','watermark']:
+                            if key in options:options[key]=int(options[key])
+                        return self.send(app.records(**options))
                     if url.path=='/api/snapshots':return self.send(dict(snapshots=app.snapshots(),total=app.store.count('snapshot'),limit=100))
                     if url.path=='/api/verify':return self.send(app.store.integrity())
                     if url.path=='/api/operator-policy':return self.send(app.policy_control())

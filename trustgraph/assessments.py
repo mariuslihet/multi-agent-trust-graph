@@ -96,7 +96,7 @@ def operator_plan(app,snapshot,candidate_policy,cancel_event=None,**ev):
         old={str(v) for v in before_policy[collection]};new={str(v) for v in candidate[collection]}
         if old-new:indicators.append('removed_'+collection)
     rule_changes={}
-    for collection in ['route_rules','scope_combinations']:
+    for collection in ['route_rules','scope_combinations','capability_boundaries']:
         old={r['id']:r for r in before_policy.get(collection,[])};new={r['id']:r for r in candidate.get(collection,[])}
         rule_changes[collection]=dict(removed=sorted(old.keys()-new.keys()),changed=sorted(k for k in old.keys()&new.keys() if old[k]!=new[k]),added=sorted(new.keys()-old.keys()))
         if old.keys()-new.keys():indicators.append('removed_'+collection)

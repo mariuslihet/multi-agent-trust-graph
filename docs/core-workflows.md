@@ -16,8 +16,10 @@ Use `capabilities --port 8791`, the SDK's `Client.capabilities()`, or authentica
 `GET /api/capabilities` to discover the actual registered task operations and
 accepted inputs. Discovery reads the running backend's registrations and public
 method signatures; it does not depend on a manually maintained feature list.
-The expanded CLI has 52 commands, including 25 added in this iteration, and the
-worker accepts 34 durable operation types.
+The CLI has 74 commands and the worker accepts 55 durable operation types.
+The later [advanced workflows](advanced-workflows.md) add 22 commands and 21
+operations for merging, hardening, policy diagnostics, deeper evidence and report
+discovery.
 
 Plans bind the actual snapshot, its digest, complete effective policy, operator
 baseline hash, evaluation context and exact result topology. Publication requires

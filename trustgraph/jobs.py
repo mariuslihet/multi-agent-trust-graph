@@ -44,7 +44,7 @@ class Worker:
         try:required=self.app.policy_control()['policy']['require_gpu']
         except Error:required=True
         with self.lock:
-            ids=[i for i,(operation,data) in self.inputs.items() if operation in {'gpu-start','review-report'} or operation in {'analyze','diff','authorize','contract-run','access-batch'} and (required or data.get('review') or isinstance(data.get('policy'),dict) and data['policy'].get('require_gpu'))]
+            ids=[i for i,(operation,data) in self.inputs.items() if operation in {'gpu-start','review-report'} or operation in {'analyze','diff','authorize','contract-run','access-batch','contract-suite','access-diff','trace-gate'} and (required or data.get('review') or isinstance(data.get('policy'),dict) and data['policy'].get('require_gpu'))]
             for identifier in ids:self.events[identifier].set()
         try:
             for identifier in ids:self.cancel(identifier)

@@ -179,3 +179,104 @@ capacity evidence, command/schema checks and the unchanged working audit head
 in `data/core-expansion-handoff.json`. The working service remains available
 at the documented local port, with its GPU model stopped and no imported test
 topology. No changes were committed or pushed.
+
+## Advanced core expansion — 2026-12-27
+
+This iteration adds **22 CLI commands and 21 durable computational operations**,
+including a read-only record catalog. The resulting interface has **74 commands,
+55 task operations and 14 exported input schemas**. The complete behavior and
+input limits are in [advanced workflows](advanced-workflows.md). Dashboard source
+files retain their exact starting hashes; no interface widgets or sample working
+data were added.
+
+The starting non-model suite passed **165 tests in 24.65 seconds**. After wiring
+the new actions, the same legacy suite passed **165 tests in 25.48 seconds**.
+The first new focused workflows passed 48 actual-file/database tests, and every
+added command was exercised through real CLI processes and authenticated local
+HTTP. Native PowerShell was also exercised from a working directory containing
+spaces, using an actual request filename containing spaces.
+
+The first new actual CUDA check passed **one integration test in 76.92 seconds**:
+real contract-suite and access-regression reviews, followed by immediate
+running/queued composite cancellation and no automatic reload. Later checks add
+actual GPU-backed full-policy recorded-event gating. Generated text is never
+substituted with a narrative template, provider double or stored answer. All
+available reviews require the pinned Qwen2.5-7B-Instruct-Q4_K_M and actual runtime
+evidence of **29/29 layers offloaded to GPU**, under `trust-graph-v3`.
+
+Earlier complete runs passed **237 tests in 339.94 seconds**, **254 tests in
+350.36 seconds**, and **260 tests in 391.08 seconds**, all with actual CUDA and
+Chrome integrations enabled and no skips. These are revision-specific milestones;
+the last two identical-rule audit regression tests and their correction are
+covered by the final same-source result below. No earlier count is claimed to
+cover source changes made afterward.
+
+New boundary checks exercise actual enforced capability escapes, scope narrowing
+that removes a violation, immutable rule IDs, retained request constraints,
+unknown topology references, real missing-model failures, cyclic/session evidence,
+causal full-policy parent denial across different contexts, exact cursor pages,
+and rejection of internal edge-removal filters. Historical analysis verification
+checks snapshot/policy bindings and re-executes deterministic fields without
+recreating AI text. Transitive lineage rejects blocked plans, inconsistent bound
+digests and inconsistent proposed topologies even when a test record has a valid
+creation receipt. Intentionally inconsistent records remain isolated test inputs.
+
+A measured capacity run used an explicitly declared **128-node, 512-edge**
+configuration in isolated state. Actual measurements included:
+
+| Operation | Measured work | Elapsed seconds |
+| --- | --- | --- |
+| Component audit | 128 exact components | 0.031 |
+| Zone audit | 8 zones / 56 reachable zone pairs | 0.031 |
+| Coalition audit | 16 selected actors / two concrete capabilities | 0.024 |
+| Boundary audit | Seven actual scoped escapes | 0.031 |
+| Correlated failure sweep | 696 cases across 16 requested routes | 1.096 |
+| Access windows | 64 exact intervals / two actual requests | 0.737 |
+| Contract suite | 16 actual context runs | 1.345 |
+| Analysis verification | Actual source-bound deterministic re-execution | 0.052 |
+
+These are actual test-input executions on this host, not production telemetry,
+runtime uptime predictions or general latency guarantees. The capacity run
+instantiated no model. Evidence is in `data/round3/capacity/measurements.json`.
+Separate bounded-cover checks reach the 50,000-combination/128-result limits and
+verify that incomplete searches do not claim impossibility or a passing review.
+
+An actual **3,695,404-byte** evidence bundle from capacity-run boundary,
+correlated-failure, contract-suite and verification reports passed a separate
+offline CLI process. It verified **39 records, one original topology source and
+43 audit events**. The source-store prefix supplied the expected head; this is
+not an external publisher identity claim. The supplied nonexistent state path
+remained absent. Evidence is under `data/round3/portable-proof`.
+
+The real working service was started/reloaded on the final backend at the
+documented local port. Actual queries confirm **55 registered tasks**, the new
+read-only catalog, **zero snapshots, zero analyses, two preserved jobs**, valid
+SQLite/full-store integrity and the unchanged original audit head. The app's
+model remains unloaded. Test graphs and reports were not imported into that
+working database. Actual observations are in `data/round3/live-ready.json`.
+
+### Final integration and export compatibility
+
+The complete final integration revision passed **262 tests in 354.57 seconds**,
+with actual CUDA, Chrome and native PowerShell checks enabled and **no skips**.
+It includes identical active-boundary coalescing, override refusal, retained
+request constraints, actual GPU full-trace gating and all new workflow interfaces.
+The output is `data/round3/final-release.log`; the integration source hashes are
+preserved in `data/round3/integration-source.json`.
+
+A subsequent export-only compatibility correction handles finding-history
+metadata that has no witness path. CSV now preserves its actual key/kind/severity
+and leaves path columns empty instead of failing or fabricating a route. After
+that correction the **entire 257-test non-model suite passed in 48.83 seconds**;
+six GPU/browser tests were deselected in that invocation and were exercised in
+the complete run above. AST comparison verifies that `App.export` is the only
+changed App method; all model/authorization methods and other functional modules
+remain identical. Final-source hashes and the CSV regression test are preserved
+separately. This distinction is retained rather than claiming the earlier full
+run covered the later CSV correction.
+
+All 74 CLI help paths, 14 actual schema exports, portable documentation links,
+Python syntax, dashboard hashes and patch formatting passed. The final handoff
+combines these checks, actual CUDA provenance, runtime process cleanup, capacity
+measurements, offline verification and live-store preservation in
+`data/round3/handoff.json`. No changes were committed, pushed or made to remotes.

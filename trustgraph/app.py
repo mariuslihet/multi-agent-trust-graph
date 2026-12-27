@@ -80,6 +80,27 @@ class App(ExtendedWorkflows):
     def snapshots(self):
         return [dict(id=r['id'],name=r['payload']['topology']['name'],created=r['created'],nodes=len(r['payload']['topology']['nodes']),edges=len(r['payload']['topology']['edges']),sha256=r['sha256'],origin=r['payload']['origin']) for r in self.store.list('snapshot')]
     @serialized
+    def records(self,kind=None,snapshot=None,after=0,limit=50,watermark=None):
+        model.integer(after,0,9223372036854775807,'Record cursor');model.integer(limit,1,100,'Page size')
+        if kind is not None:model.ident(kind)
+        if snapshot is not None:self.snapshot(snapshot)
+        with self.store.lock:
+            self.store.verify()
+            maximum=self.store.db.execute('SELECT COALESCE(MAX(rowid),0) FROM records').fetchone()[0]
+            watermark=maximum if watermark is None else model.integer(watermark,0,maximum,'Captured record watermark')
+            if after>watermark:raise Error('CURSOR','Cursor exceeds the captured record watermark')
+            clauses=['rowid>?','rowid<=?'];parameters=[after,watermark]
+            if kind is not None:clauses.append('kind=?');parameters.append(kind)
+            if snapshot is not None:clauses.append("json_extract(body,'$.payload.snapshot')=?");parameters.append(snapshot)
+            parameters.append(limit+1)
+            selected=self.store.db.execute('SELECT rowid AS cursor,id FROM records WHERE '+' AND '.join(clauses)+' ORDER BY rowid LIMIT ?',parameters).fetchall()
+            rows=[]
+            for entry in selected[:limit]:
+                record=self.store.get(entry['id']);payload=record['payload']
+                rows.append(dict(cursor=entry['cursor'],id=record['id'],kind=record['kind'],created=record['created'],sha256=record['sha256'],receipt=record['receipt'],snapshot=payload.get('snapshot'),decision=payload.get('gate_decision',payload.get('decision')),title=payload.get('title')))
+            return dict(records=rows,after=after,next_after=rows[-1]['cursor'] if rows else after,watermark=watermark,has_more=len(selected)>limit,limit=limit,kind=kind,snapshot=snapshot,
+                coverage='Verified actual stored record headers in creation order, bounded to a captured append-only watermark. Snapshot filtering matches direct payload.snapshot bindings; it is not transitive ancestry search. No report body or generated summary is substituted.')
+    @serialized
     def trace(self,snapshot,raw,filename,policy=None):
         from .traces import inspect
         return inspect(self,snapshot,raw,filename,policy)
@@ -235,7 +256,7 @@ class App(ExtendedWorkflows):
             def cell(v):
                 v=str(v);return "'"+v if v.startswith(('=','+','-','@','\t','\r')) else v
             for f in rows:
-                w=f['witness'] or {};nodes=w.get('nodes',[]);writer.writerow([cell(x) for x in [f['key'],f['kind'],f['severity'],nodes[0] if nodes else '',nodes[-1] if nodes else '',w.get('hops',''),';'.join(w.get('edges',[]))]])
+                w=f.get('witness') or {};nodes=w.get('nodes',[]);writer.writerow([cell(x) for x in [f['key'],f['kind'],f['severity'],nodes[0] if nodes else '',nodes[-1] if nodes else '',w.get('hops',''),';'.join(w.get('edges',[]))]])
             return out.getvalue().encode(),'text/csv'
         if format=='graphml':
             if r['kind']!='snapshot':raise Error('EXPORT','GraphML requires a snapshot')

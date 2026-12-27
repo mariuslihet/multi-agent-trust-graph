@@ -122,10 +122,11 @@ def policy_scopes(value):
     result=set(value.get('denied_scopes',[]))
     result.update(r['scope'] for r in value.get('route_rules',[]) if 'scope' in r)
     for row in value.get('scope_combinations',[]):result.update(row['scopes'])
+    for row in value.get('capability_boundaries',[]):result.update(row['scopes'])
     return result
 
 def policy(value=None):
-    value=DEFAULT_POLICY if value is None else value;fields(value,{'version'},set(DEFAULT_POLICY)-{'version'}|{'route_rules','scope_combinations'})
+    value=DEFAULT_POLICY if value is None else value;fields(value,{'version'},set(DEFAULT_POLICY)-{'version'}|{'route_rules','scope_combinations','capability_boundaries'})
     result=dict(DEFAULT_POLICY,**value)
     if type(result['version'])is not int or result['version']!=1:raise Error('POLICY','Policy version must be 1')
     integer(result['max_delegation_hops'],1,16,'Delegation depth');integer(result['min_entry_tier'],0,3,'Entry tier');integer(result['sensitive_threshold'],1,3,'Sensitive threshold')
@@ -136,7 +137,7 @@ def policy(value=None):
         for pair in result[key]:
             if not isinstance(pair,list) or len(pair)!=2:raise Error('POLICY','Use pairs of IDs')
             for x in pair:ident(x)
-    for collection in ['route_rules','scope_combinations']:
+    for collection in ['route_rules','scope_combinations','capability_boundaries']:
         if collection not in result:continue
         rows=result[collection]
         if not isinstance(rows,list) or len(rows)>32:raise Error('POLICY','At most 32 '+collection+' constraints')
@@ -155,6 +156,16 @@ def policy(value=None):
                         ident(n)
                         if n in {r['source'],r['target']}:raise Error('POLICY','A mediation node must be interior to the requested route')
                 elif 'via' in r:raise Error('POLICY','A deny rule does not accept mediation nodes')
+            elif collection=='capability_boundaries':
+                fields(row,{'id','actors','targets','scopes'},{'severity'})
+                r=dict(row,severity=row.get('severity','HIGH'),scopes=strings(row['scopes'],8))
+                if not r['scopes'] or '*' in r['scopes']:raise Error('POLICY','Capability boundaries require 1–8 concrete scopes')
+                for key,maximum in [('actors',32),('targets',64)]:
+                    values=r[key]
+                    if not isinstance(values,list) or not 1<=len(values)<=maximum:raise Error('POLICY','Invalid capability-boundary '+key)
+                    for value in values:ident(value)
+                    if len(set(values))!=len(values):raise Error('POLICY','Duplicate capability-boundary '+key)
+                    r[key]=sorted(values)
             else:
                 fields(row,{'id','scopes'},{'severity','actors'});r=dict(row,scopes=strings(row['scopes'],8),severity=row.get('severity','HIGH'))
                 if len(r['scopes'])<2 or '*' in r['scopes']:raise Error('POLICY','A toxic combination needs 2–8 concrete scopes')

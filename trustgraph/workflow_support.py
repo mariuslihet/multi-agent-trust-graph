@@ -7,6 +7,7 @@ def check(cancel_event=None):
     if cancel_event is not None and cancel_event.is_set():raise Error('CANCELLED','Work cancelled; inspect committed records before resubmitting')
 
 def source_blocks_review(payload):
+    if payload.get('search_complete') is False:return True
     if payload.get('decision') in {'BLOCK','DENY'} or payload.get('gate_decision') in {'BLOCK','DENY'} or payload.get('passed') is False or payload.get('applicable') is False:return True
     for key in ['after','candidate_result']:
         value=payload.get(key)

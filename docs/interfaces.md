@@ -35,6 +35,7 @@ port. `schema` prints the input contract without opening state.
 | `verify` | Verify records, indexed graph/source data, jobs, SQLite and audit |
 | `status` | Read actual state and GPU provenance |
 | `capabilities` | Discover registered worker operations and accepted named inputs |
+| `records [--kind <type>] [--snapshot <id>] [--after <cursor>] [--watermark <cursor>] [--limit <n>]` | Page through actual verified record headers, including completed composite subreports |
 | `gpu-start` / `gpu-stop` | Load verified full CUDA layers / unload this app's model |
 | `jobs` / `job <id>` / `cancel <id>` | Inspect or cancel actual work |
 
@@ -90,6 +91,7 @@ can use `text`. Policy, trace and source-check routes accept the same byte form.
 | --- | --- |
 | `GET /api/status` | Actual GPU, counts, audit and recent job metadata |
 | `GET /api/capabilities` | Actual registered task names, inputs and evaluation-context fields |
+| `GET /api/records` | Verified record-header pages; optional kind/direct-snapshot/cursor/watermark/limit filters |
 | `GET /api/snapshots` | Recent snapshots plus actual total/limit |
 | `GET /api/snapshot?id=…` | Verified normalized topology/source receipt |
 | `GET /api/report?id=…` | Verified immutable report |
@@ -109,7 +111,8 @@ can use `text`. Policy, trace and source-check routes accept the same byte form.
 Base task operations: `analyze`, `diff`, `authorize`, `path`, `cut`, `removal-plan`,
 `apply-removal`, `revision-plan`, `apply-revision`, `gpu-start`, `gpu-stop`.
 The [extended core workflows](core-workflows.md) add 23 task types for assessment,
-containment, policies, access evidence and investigation. Discover all 34 from
+containment, policies, access evidence and investigation. The [advanced workflows](advanced-workflows.md)
+add another 21 for merging, hardening, policy diagnostics and deeper evidence. Discover all 55 from
 `GET /api/capabilities` or `Client.capabilities()`; discovery reflects the running
 backend rather than a static list.
 Inputs use the same named arguments as the application service, with `snapshot`,

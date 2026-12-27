@@ -29,11 +29,17 @@ def register(command,context,policy):
     s=command('usage-inventory','Inventory supplied trace evidence without assuming unused scopes');s.add_argument('snapshot');s.add_argument('reports',nargs='+')
     s=command('causal-trace','Audit actual session and parent-linked handoff events');s.add_argument('snapshot');s.add_argument('file');policy(s)
     s=command('review-report','Ask the actual local GPU to interpret a verified source report');s.add_argument('report');s.add_argument('--question',required=True)
+    from .advanced_cli import register as register_advanced
+    register_advanced(command,context,policy)
 
 def load(path):return model.parse(read_file(path,32768),str(path))
 
 def prepare(args,data):
     c=args.command
+    from .advanced import ADVANCED_OPERATIONS
+    if c in ADVANCED_OPERATIONS:
+        from .advanced_cli import prepare as prepare_advanced
+        return prepare_advanced(args,data)
     if c=='operator-plan':data['candidate_policy']=load(args.file)
     elif c=='operator-apply':data.update(plan=args.plan,expected_sha256=args.expected_sha256)
     elif c=='route-diagnose':data.update(source=args.source,target=args.target,mode=args.mode,scope=args.scope)

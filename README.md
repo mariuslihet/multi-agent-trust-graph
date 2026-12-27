@@ -92,6 +92,16 @@ outcome reconciliation, portable offline-verifiable evidence bundles, and real
 GPU interpretation of verified reports. These are CLI/API/engine
 capabilities; dashboard assets remain unchanged.
 
+The [advanced core workflows](docs/advanced-workflows.md) add three-way merges,
+lifetime/control hardening, concrete access regression and permission windows,
+contract suites, enforced capability destination boundaries, policy diagnostics,
+coalition/component/zone analysis, correlated failures, assertion withdrawal,
+recorded-event replay/comparison and full-policy gating, session reuse checks, finding history,
+transitive lineage and deterministic analysis re-execution. A read-only catalog
+also finds actual completed subreports after interrupted composite work. These
+add 22 commands and 21 durable operations, bringing the totals to 74 commands
+and 55 task types.
+
 ## Verify the implementation
 
 ```powershell

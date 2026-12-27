@@ -5,6 +5,7 @@ from . import assessments,containment,access_workflows,causal,evidence,resilienc
 from .common import Error,sha
 from .workflow_support import apply_snapshot,binding,check,commit,source_blocks_review,report_findings
 from .graph import analyze
+from .advanced import AdvancedWorkflows,ADVANCED_OPERATIONS
 
 OPERATIONS={
     'temporal-sweep':'temporal_sweep','scenario-matrix':'scenario_matrix',
@@ -16,7 +17,8 @@ OPERATIONS={
     'route-diagnose':'route_diagnose','edge-impact':'edge_impact','scope-diff':'scope_diff',
     'operator-plan':'operator_plan','operator-apply':'operator_apply',
 }
-PLAN_KINDS={'containment_plan','attenuation_plan','quarantine_plan','composition_plan'}
+OPERATIONS.update(ADVANCED_OPERATIONS)
+PLAN_KINDS={'containment_plan','attenuation_plan','quarantine_plan','composition_plan','merge_plan','lifetime_plan','control_plan'}
 
 def locked(fn):
     @wraps(fn)
@@ -25,7 +27,7 @@ def locked(fn):
             check(kwargs.get('cancel_event'));return fn(self,*args,**kwargs)
     return run
 
-class ExtendedWorkflows:
+class ExtendedWorkflows(AdvancedWorkflows):
     @locked
     def operator_plan(self,snapshot,candidate_policy,cancel_event=None,**ev):return assessments.operator_plan(self,snapshot,candidate_policy,cancel_event,**ev)
     @locked

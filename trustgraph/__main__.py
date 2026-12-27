@@ -17,11 +17,13 @@ def parser():
         sub.add_argument('--at',help='Explicit ISO-8601 evaluation time');sub.add_argument('--approval',action='append',default=[],help='Assert a locally trusted approval ID');sub.add_argument('--context',action='append',default=[],help='Context key=value')
     def policy(sub):sub.add_argument('--policy',help='Actual JSON/YAML policy file')
     s=command('serve','Open the local app');s.add_argument('--listen-port',type=int,default=8791)
-    s=command('schema','Print the input data contract without creating state');s.add_argument('kind',choices=['topology','policy','trace-event','causal-event','graph-contract','scenarios'])
+    from .schemas import SCHEMA_KINDS
+    s=command('schema','Print the input data contract without creating state');s.add_argument('kind',choices=SCHEMA_KINDS)
     s=command('ingest','Import an actual topology JSON/YAML file');s.add_argument('file')
     s=command('trace','Audit actual JSONL handoff events against a snapshot');s.add_argument('snapshot');s.add_argument('file');policy(s)
     command('list','List imported snapshots')
     command('capabilities','Inspect the actual registered task methods and accepted public inputs')
+    s=command('records','Find verified actual report headers, including completed composite subreports');s.add_argument('--kind');s.add_argument('--snapshot');s.add_argument('--after',type=int,default=0);s.add_argument('--limit',type=int,default=50);s.add_argument('--watermark',type=int)
     command('operator-policy','Read the enforced operator policy and revision')
     s=command('policy-set','Replace the enforced operator policy with revision checking');s.add_argument('file');s.add_argument('--expected-revision',type=int,required=True)
     s=command('show','Read a verified snapshot or report');s.add_argument('id')
@@ -76,6 +78,9 @@ def main(argv=None):
             result=client.request('/api/source-check',dict(snapshot=args.snapshot,filename=Path(args.file).name,text=raw.decode('utf-8'))) if client else app.source_check(args.snapshot,raw,Path(args.file).name)
         elif c=='list':result=client.get('snapshots') if client else dict(snapshots=app.snapshots())
         elif c=='capabilities':result=client.capabilities() if client else app.capabilities()
+        elif c=='records':
+            options=dict(kind=args.kind,snapshot=args.snapshot,after=args.after,limit=args.limit,watermark=args.watermark)
+            result=client.records(**options) if client else app.records(**options)
         elif c=='operator-policy':result=client.get('operator-policy') if client else app.policy_control()
         elif c=='policy-set':
             p=model.parse(read_file(args.file,65536),args.file)

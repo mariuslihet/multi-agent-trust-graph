@@ -14,6 +14,11 @@
 | [containment.py](../trustgraph/containment.py), [resilience.py](../trustgraph/resilience.py) | Joint route containment, scope attenuation, quarantine, explicit composition and edge-failure connectivity |
 | [route_rules.py](../trustgraph/route_rules.py), [access_workflows.py](../trustgraph/access_workflows.py), [causal.py](../trustgraph/causal.py) | Enforced route/capability rules, batched access decisions, observed usage and causal log validation |
 | [evidence.py](../trustgraph/evidence.py), [workflow_support.py](../trustgraph/workflow_support.py), [extended.py](../trustgraph/extended.py) | Bound workflow records, guarded publication, portable dependency evidence and offline verification |
+| [advanced.py](../trustgraph/advanced.py), [advanced_cli.py](../trustgraph/advanced_cli.py), [advanced_support.py](../trustgraph/advanced_support.py) | Explicit advanced task contracts, actual record selection and bounded shared evidence |
+| [merge_workflows.py](../trustgraph/merge_workflows.py), [control_workflows.py](../trustgraph/control_workflows.py) | Three-way configuration merging, monotone restrictions, assertion withdrawal, correlated failures and calculation re-execution |
+| [temporal_access.py](../trustgraph/temporal_access.py), [structural_workflows.py](../trustgraph/structural_workflows.py) | Concrete permission changes/windows, contract suites, history, exact components, zone reachability and bounded capability cover |
+| [policy_workflows.py](../trustgraph/policy_workflows.py), [trace_investigation.py](../trustgraph/trace_investigation.py), [lineage.py](../trustgraph/lineage.py) | Enforced capability boundaries, explicit counterfactual diagnostics, recorded-event replay/session evidence and transitive provenance |
+| [trace_authorization.py](../trustgraph/trace_authorization.py) | Full graph/model gating at exact recorded contexts and causal parent-denial propagation |
 | [gpu.py](../trustgraph/gpu.py) | Pinned offline CUDA startup, bounded actual inference and validated generated explanations |
 | [jobs.py](../trustgraph/jobs.py) | Bounded work queue, cancellation, immediate GPU stop and restart interruption |
 | [web.py](../trustgraph/web.py), [client.py](../trustgraph/client.py) | Authenticated loopback API and standard-library client |

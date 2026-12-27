@@ -6,7 +6,7 @@ from .workflow_support import check,commit
 
 def references(record):
     p=record['payload'];ids=[]
-    for key in ['snapshot','parent','plan','analysis','baseline_analysis','candidate_analysis','contract','source_report','baseline','candidate']:
+    for key in ['snapshot','parent','plan','analysis','baseline_analysis','candidate_analysis','contract','source_report','baseline','candidate','merge_base','left','right','original_snapshot','baseline_snapshot','candidate_snapshot','replayed_report']:
         value=p.get(key)
         if isinstance(value,str) and len(value)==32 and all(c in '0123456789abcdef' for c in value):ids.append(value)
     ids.extend(row['id'] for row in p.get('sources',[]) if isinstance(row,dict) and 'id' in row)
