@@ -123,10 +123,11 @@ def policy_scopes(value):
     result.update(r['scope'] for r in value.get('route_rules',[]) if 'scope' in r)
     for row in value.get('scope_combinations',[]):result.update(row['scopes'])
     for row in value.get('capability_boundaries',[]):result.update(row['scopes'])
+    for row in value.get('capability_combinations',[]):result.update(item['scope'] for item in row['requires'])
     return result
 
 def policy(value=None):
-    value=DEFAULT_POLICY if value is None else value;fields(value,{'version'},set(DEFAULT_POLICY)-{'version'}|{'route_rules','scope_combinations','capability_boundaries'})
+    value=DEFAULT_POLICY if value is None else value;fields(value,{'version'},set(DEFAULT_POLICY)-{'version'}|{'route_rules','scope_combinations','capability_boundaries','edge_requirements','capability_combinations'})
     result=dict(DEFAULT_POLICY,**value)
     if type(result['version'])is not int or result['version']!=1:raise Error('POLICY','Policy version must be 1')
     integer(result['max_delegation_hops'],1,16,'Delegation depth');integer(result['min_entry_tier'],0,3,'Entry tier');integer(result['sensitive_threshold'],1,3,'Sensitive threshold')
@@ -177,4 +178,6 @@ def policy(value=None):
             if r['id'] in seen or r['severity'] not in {'LOW','MEDIUM','HIGH','CRITICAL'}:raise Error('POLICY','Duplicate rule ID or unknown severity')
             seen.add(r['id']);normalized.append(r)
         result[collection]=sorted(normalized,key=lambda r:r['id'])
+    from .governance import normalize
+    result.update(normalize(result))
     return parse_json(canonical(result))

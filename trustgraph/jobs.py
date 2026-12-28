@@ -44,7 +44,17 @@ class Worker:
         try:required=self.app.policy_control()['policy']['require_gpu']
         except Error:required=True
         with self.lock:
-            ids=[i for i,(operation,data) in self.inputs.items() if operation in {'gpu-start','review-report'} or operation in {'analyze','diff','authorize','contract-run','access-batch','contract-suite','access-diff','trace-gate'} and (required or data.get('review') or isinstance(data.get('policy'),dict) and data['policy'].get('require_gpu'))]
+            ids=[]
+            for identifier,(operation,data) in self.inputs.items():
+                needs=operation in {'gpu-start','review-report'} or operation in {'analyze','diff','authorize','contract-run','access-batch','contract-suite','access-diff','trace-gate','permit-issue','permit-consume','runbook-run','runbook-resume'} and (required or data.get('review') or isinstance(data.get('policy'),dict) and data['policy'].get('require_gpu'))
+                try:
+                    if operation=='runbook-run':needs=needs or bool((self.app.store.get(data['book'],'runbook')['payload'].get('request_policy') or {}).get('require_gpu'))
+                    elif operation=='runbook-resume':
+                        checkpoint=self.app.store.get(data['checkpoint'],'runbook_checkpoint')['payload'];needs=needs or checkpoint['review'] or checkpoint['policy']['require_gpu']
+                    elif operation=='permit-consume':
+                        permit=self.app.store.get(data['permit'],'authorization_permit')['payload'];needs=needs or permit['policy']['require_gpu'] or permit.get('review_requested',False)
+                except (Error,KeyError,AttributeError):needs=True
+                if needs:ids.append(identifier)
             for identifier in ids:self.events[identifier].set()
         try:
             for identifier in ids:self.cancel(identifier)

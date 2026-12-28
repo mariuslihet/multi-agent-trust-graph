@@ -3,8 +3,9 @@
 These are engine, CLI, SDK and authenticated local-API capabilities. They use
 actual imported snapshots, explicit operator inputs and stored event evidence.
 They add no dashboard widgets, sample working data, prerecorded explanations or
-model substitutes. The CLI has **74 commands**, the worker registers **55 task
-operations**, and `schema` exposes **14 input contracts**. Use `capabilities
+model substitutes. Including the [operational workflows](operational-workflows.md),
+the CLI has **94 commands**, the worker registers **75 task
+operations**, and `schema` exposes **21 input contracts**. Use `capabilities
 --port 8791` for the running backend's actual names and accepted inputs.
 
 All commands below use the running service. A separate closed state can instead

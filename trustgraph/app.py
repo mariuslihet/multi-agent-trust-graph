@@ -31,6 +31,8 @@ def evaluation(at=None,approvals=None,context=None):
 class App(ExtendedWorkflows):
     def __init__(self,directory=None,manifest=None):
         self.store=Store(directory or ROOT/'data');self.lock=threading.RLock();self._gpu=None;self.manifest=Path(manifest or ROOT/'local-gpu.json');self.closed=False
+        from .common import engine_digest
+        self.engine_sha256=engine_digest()
     def close(self):
         if self.closed:return
         self.closed=True
@@ -73,6 +75,8 @@ class App(ExtendedWorkflows):
         return self.store.put('snapshot',dict(topology=graph,source=source,origin='file'),raw)
     def snapshot(self,identifier):
         result=self.store.get(identifier,'snapshot');p=result['payload'];parent=p.get('parent')
+        for key,kind in [('external_evidence','external_evidence'),('input_record','topology_table_input')]:
+            if p.get(key) and self.store.get(p[key],kind)['sha256']!=p[key+'_sha256']:raise Error('REFERENCE','Snapshot import provenance differs')
         if parent:
             source=self.store.get(parent,'snapshot');plan=self.store.get(p['plan'])
             if plan['payload']['snapshot']!=parent or plan['payload']['snapshot_sha256']!=source['sha256']:raise Error('LINEAGE','Derived snapshot does not match its actual source plan')

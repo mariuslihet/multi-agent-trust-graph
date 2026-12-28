@@ -8,6 +8,8 @@ def load(path):
 
 
 def register(command, context, policy):
+    from .execution_cli import register as register_execution
+    register_execution(command,context,policy)
     sub = command('trace-gate', 'Check full graph/model authorization at actual recorded event contexts')
     sub.add_argument('report'); sub.add_argument('--review',action='store_true'); policy(sub)
     sub = command('control-plan', 'Only add approval/context restrictions to declared relationships')
@@ -55,6 +57,10 @@ def register(command, context, policy):
 
 def prepare(args, data):
     name = args.command
+    from .execution import EXECUTION_OPERATIONS
+    if name in EXECUTION_OPERATIONS:
+        from .execution_cli import prepare as prepare_execution
+        return prepare_execution(args,data)
     if name == 'trace-gate':data.update(report=args.report,review=args.review)
     elif name == 'control-plan':
         value=load(args.file); model.fields(value, {'changes'}, {'required'}); data.update(value)

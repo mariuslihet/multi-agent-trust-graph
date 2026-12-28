@@ -183,6 +183,8 @@ def analyze(graph,policy):
     for rule_finding in evaluate_route_rules(graph,policy):findings.append(rule_finding)
     from .policy_workflows import boundary_findings
     for rule_finding in boundary_findings(graph,policy):findings.append(rule_finding)
+    from .governance import findings as governance_findings
+    for rule_finding in governance_findings(graph,policy):findings.append(rule_finding)
     unique={f['key']:f for f in findings};findings=sorted(unique.values(),key=lambda f:(-SEVERITY[f['severity']],f['kind'],f['key']))
     blocked=any(SEVERITY[f['severity']]>=SEVERITY[policy['block_severity']] for f in findings)
     distribution={str(h):sum(f['witness'] is not None and f['witness']['hops']==h for f in findings) for h in sorted({f['witness']['hops'] for f in findings if f['witness']})}

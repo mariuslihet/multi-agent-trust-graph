@@ -3,6 +3,7 @@ from functools import wraps
 from . import merge_workflows, structural_workflows, temporal_access, trace_investigation, policy_workflows, lineage, control_workflows
 from .workflow_support import check
 from . import trace_authorization
+from .execution import ExecutionWorkflows,EXECUTION_OPERATIONS
 
 ADVANCED_OPERATIONS = {
     'merge-plan': 'merge_plan', 'lifetime-plan': 'lifetime_plan',
@@ -14,6 +15,7 @@ ADVANCED_OPERATIONS = {
     'control-plan': 'control_plan', 'control-impact': 'control_impact', 'failure-sweep': 'failure_sweep', 'analysis-verify': 'analysis_verify',
     'trace-gate': 'trace_gate',
 }
+ADVANCED_OPERATIONS.update(EXECUTION_OPERATIONS)
 
 
 def locked(method):
@@ -25,7 +27,7 @@ def locked(method):
     return run
 
 
-class AdvancedWorkflows:
+class AdvancedWorkflows(ExecutionWorkflows):
     @locked
     def trace_gate(self, report, policy=None, review=False, cancel_event=None):
         return trace_authorization.audit(self, report, policy, review, cancel_event)

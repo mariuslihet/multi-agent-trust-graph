@@ -76,7 +76,7 @@ def apply_snapshot(app,identifier,expected_sha256,kind):
 def finish_plan(app,kind,base,topology,required=(),extra=None,cancel_event=None):
     topology=model.topology(topology);before=analyze(Graph(app.snapshot(base['snapshot'])['payload']['topology'],**base['evaluation']),base['policy']);g=Graph(topology,**base['evaluation']);after=analyze(g,base['policy'])
     preservation=[dict(source=a,target=b) for a,b in base['policy']['required_paths']]+list(required)
-    missing=missing_routes(g,preservation);result=dict(base,result_topology=topology,result_topology_sha256=sha(topology),before=before,after=after,missing_required_routes=missing,applicable=not missing)
+    missing=missing_routes(g,preservation);result=dict(base,result_topology=topology,result_topology_sha256=sha(topology),before=before,after=after,required_routes=preservation,missing_required_routes=missing,applicable=not missing)
     if extra:result.update(extra)
     if result.get('additional_blocked') or 'solution' in result and (not result['solution'].get('feasible') or not result['solution'].get('complete')):result['applicable']=False
     result['plan_sha256']=sha(result)

@@ -280,3 +280,103 @@ Python syntax, dashboard hashes and patch formatting passed. The final handoff
 combines these checks, actual CUDA provenance, runtime process cleanup, capacity
 measurements, offline verification and live-store preservation in
 `data/round3/handoff.json`. No changes were committed, pushed or made to remotes.
+
+## Operational core expansion — 2026-12-28
+
+Twenty additional engine/CLI/API/SDK operations add current-clock one-use
+authorization permits, explicit resumable check sequences, foreign evidence
+intake and adoption, typed topology tables, enforceable grant-control and
+target-specific capability policies, context comparison, finding impact,
+induced subgraph plans and monotone hardening-plan composition. Full contracts
+and limitations are in [operational workflows](operational-workflows.md).
+The verified interface now contains **94 commands, 75 durable task operations
+and 21 input schemas**. All command help paths and actual schema exports passed;
+portable documentation links, static dashboard hashes and patch formatting also
+passed. The working audit head remained unchanged with zero working snapshots
+or analyses. No test declaration or model answer was seeded into working state.
+
+New stateful tests exercise concurrent one-use consumption, exact request/digest
+bindings, current-clock TTL expiry, live relationship expiry, terminal ledger
+corruption, reopen behavior, explicit revocation, stale policy, unavailable
+requested review, real checkpoint reuse and actual manifest mutation. Explicit
+unsafe stage operations and internal filters are refused. Actual CLI processes,
+HTTP requests and durable jobs exercise every one of the 20 new commands.
+
+An initial actual CUDA integration passed in **77.15 seconds**. It generated
+three AVAILABLE reviews using the pinned Qwen2.5-7B-Instruct-Q4_K_M model, each
+with `offloaded 29/29 layers to GPU` in its actual runtime provenance. It checked
+reviewed sequences, permit issuance, fresh consumption and immediate cancellation
+of mandatory-review work. That preliminary run preceded the final inherited-review
+cancellation refinement; the final integration evidence is reported separately.
+No provider, model response or clock was mocked.
+
+A real **3,695,404-byte** retained evidence export passed through the dedicated
+upload route, inventory and explicit adoption. The adopted normalized topology
+matched its actual foreign snapshot and retained original source bytes. The
+ordinary 2 MiB route refused the same oversized input; on this Windows run the
+connection was aborted before its response body could be read. The check used
+separate state and passed integrity verification. Evidence is retained in
+`data/round4/large-evidence.json`.
+
+Capacity checks reused the existing explicitly labeled test declaration with
+**128 nodes, 512 edges and eight zones**, not operational telemetry. Actual typed
+export/import preserved all normalized fields. Context comparison, four
+independent finding-impact cases, an induced subset plan and a three-stage
+check sequence completed. The grant-control audit correctly returned BLOCK
+for missing expirations. These measured calls took approximately **0.04–0.16
+seconds each** on this machine and state size; they are not general performance
+guarantees. They use deterministic host graph calculations and no AI inference.
+Detailed timings, actual record IDs and outcomes are in `data/round4/capacity.json`.
+An initial measurement input used an unsupported edge-kind name and was refused;
+the corrected measurement selects the actual kinds from the imported declaration.
+The initial outcome remains separately preserved rather than hidden.
+
+A combined sequence exercised **all 12 allowlisted stage types** and completed
+successfully. It included actual checks of the isolated declared test graph,
+explicit route requirements and a labeled supplied test handoff; none were
+presented as observed production activity. An independent offline CLI process
+verified the resulting **38-record** evidence closure, its one original topology
+source and 38-event audit prefix, without opening or creating application state.
+That verification was unanchored content/chain consistency, not publisher
+authentication. Results are in `data/round4/all-stages.json` and
+`data/round4/offline-stages.json`.
+
+An isolated copy of the actual application also verified source pinning. After
+an on-disk source-file change, both a fresh sequence run and continuation of a
+previous blocked checkpoint refused with `STALE_ENGINE`. Production files were
+unchanged. This exercised real filesystem bytes rather than replacing the
+fingerprint function; see `data/round4/engine-pinning.json`.
+
+### Final frozen-source integration
+
+The final **292-test** suite passed in **445.76 seconds**, with **zero failures,
+errors or skips**. Actual CUDA, installed Chrome and native PowerShell checks
+were enabled. All 92 production/test Python files were fingerprinted before the
+run and matched afterward. The retained outputs are `data/round4/final-suite.log`,
+`data/round4/final-tests.xml` and `data/round4/release-run.json`. The earlier
+289-test run also passed; the final run includes the three additional boundary
+tests and the final inherited-review cancellation code.
+
+The final new GPU test generated three AVAILABLE reviews, completed its selected
+sequence and produced actual permit issuance and consumption receipts. Every
+review retained full **29/29 CUDA layer offload** provenance. Immediate stop
+cancelled all three selected active/queued jobs, including a consumption whose
+review requirement was inherited from its stored permit even though its call
+omitted `review`. The actual response text was generated by the pinned model;
+tests did not force its recommendation or inject an expected answer.
+
+The actual reviewed sequence, issued permit and consumption were then exported
+as a **15-record** portable bundle. A separate offline process verified its
+original source and captured audit-prefix head. Foreign intake retained those
+reports separately, explicit adoption created a new native root, and a fresh
+native deterministic analysis did not relabel or invent a new GPU review.
+That captured head came from the verified local test source, not a publisher
+signature. The result is `data/round4/gpu-portability.json`.
+
+Read-only process inspection after the suite found **zero processes using the
+pinned model runtime**. The updated loopback service remains available with its
+model unloaded, 75 registered operations, no imported working topology and the
+original ten-event working audit chain. Static dashboard files are byte-for-byte
+unchanged. No changes were committed or pushed. Final file hashes, command/schema
+checks, process cleanup and live-state preservation are bound together in
+`data/round4/handoff.json`.

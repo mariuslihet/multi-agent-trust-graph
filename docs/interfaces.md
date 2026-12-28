@@ -65,6 +65,11 @@ scoped route. Optional `scope_combinations` prohibit selected actors from
 reaching a declared combination of capabilities. Their IDs cannot be replaced
 by weaker request-policy definitions. See the [complete rule contracts](core-workflows.md#enforced-route-and-capability-policies).
 
+Optional `edge_requirements` enforce declared grant controls and lifetimes.
+Optional `capability_combinations` prohibit target-specific capability sets.
+These use the same restrictive ID merge and normal policy enforcement; see the
+[operational contracts](operational-workflows.md).
+
 Any deterministic finding at/above the effective severity threshold blocks.
 A GPU `BLOCK` recommendation can add a block; a model recommendation cannot
 remove a deterministic block. When GPU review is required, unavailable inference
@@ -105,6 +110,7 @@ can use `text`. Policy, trace and source-check routes accept the same byte form.
 | `POST /api/trace` | `{snapshot,filename,text,policy?}` actual JSONL events |
 | `POST /api/source-check` | `{snapshot,filename,text}` actual file comparison |
 | `POST /api/task` | `{operation,input}` submit real durable work |
+| `POST /api/bundle-intake` | `{filename,content_base64,expected_head?}` submit verified foreign evidence intake; dedicated 28 MiB JSON limit |
 | `POST /api/cancel` | `{id}` cancel a job |
 | `POST /api/gpu-stop` | `{}` immediately stop this app's model and cancel pending model work |
 
@@ -112,7 +118,10 @@ Base task operations: `analyze`, `diff`, `authorize`, `path`, `cut`, `removal-pl
 `apply-removal`, `revision-plan`, `apply-revision`, `gpu-start`, `gpu-stop`.
 The [extended core workflows](core-workflows.md) add 23 task types for assessment,
 containment, policies, access evidence and investigation. The [advanced workflows](advanced-workflows.md)
-add another 21 for merging, hardening, policy diagnostics and deeper evidence. Discover all 55 from
+add another 21 for merging, hardening, policy diagnostics and deeper evidence.
+The [operational workflows](operational-workflows.md) add 20 for permits,
+resumable checks, evidence reuse, table interchange and additional policy/plan
+analysis. Discover all 75 from
 `GET /api/capabilities` or `Client.capabilities()`; discovery reflects the running
 backend rather than a static list.
 Inputs use the same named arguments as the application service, with `snapshot`,

@@ -99,8 +99,13 @@ coalition/component/zone analysis, correlated failures, assertion withdrawal,
 recorded-event replay/comparison and full-policy gating, session reuse checks, finding history,
 transitive lineage and deterministic analysis re-execution. A read-only catalog
 also finds actual completed subreports after interrupted composite work. These
-add 22 commands and 21 durable operations, bringing the totals to 74 commands
-and 55 task types.
+add 22 commands and 21 durable operations. The [operational core workflows](docs/operational-workflows.md)
+add another 20 commands and tasks: one-use authorization permits, resumable check
+sequences, foreign evidence intake/adoption, lossless typed topology tables,
+enforced grant controls and target-specific separation of duties, context
+comparisons, finding-impact analysis, graph subset plans and hardening-plan
+composition. The totals are **94 commands, 75 durable task types and 21 input
+schemas**. Previewed plans require explicit publication with their actual digest.
 
 ## Verify the implementation
 

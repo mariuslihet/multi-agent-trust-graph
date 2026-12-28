@@ -28,6 +28,7 @@ class Store:
         CREATE TABLE IF NOT EXISTS edges(snapshot TEXT REFERENCES records(id),id TEXT,body TEXT NOT NULL,PRIMARY KEY(snapshot,id));
         CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY,body TEXT NOT NULL,digest TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS jobs(id TEXT PRIMARY KEY,operation TEXT NOT NULL,status TEXT NOT NULL,created TEXT NOT NULL,updated TEXT NOT NULL,result TEXT,error TEXT);
+        CREATE TABLE IF NOT EXISTS permit_terminals(permit TEXT PRIMARY KEY REFERENCES records(id),record TEXT UNIQUE NOT NULL REFERENCES records(id),state TEXT NOT NULL CHECK(state IN ('CONSUMED','REVOKED')));
         ''');self.db.commit();self.audit_path=self.directory/'audit.jsonl'
         try:self.integrity()
         except BaseException:self.close();raise
@@ -95,6 +96,32 @@ class Store:
         with self.lock:
             self.verify();ids=[r['id'] for r in self.db.execute('SELECT id FROM records WHERE kind=? ORDER BY rowid DESC LIMIT ?',(kind,limit))]
             return [self.get(i,kind) for i in ids]
+    def permit_terminal(self,identifier):
+        with self.lock:
+            self.get(identifier,'authorization_permit')
+            row=self.db.execute('SELECT * FROM permit_terminals WHERE permit=?',(identifier,)).fetchone()
+            expected=[r['id'] for r in self.db.execute("SELECT id FROM records WHERE kind IN ('permit_consumption','permit_revocation') AND json_extract(body,'$.payload.permit')=?",(identifier,))]
+            if (not row and expected) or (row and expected!=[row['record']]):raise Error('PERMIT_CORRUPT','Permit settlement inventory differs')
+            if not row:return None
+            terminal=self.get(row['record']);permit=self.get(identifier,'authorization_permit')
+            if terminal['kind']!=('permit_consumption' if row['state']=='CONSUMED' else 'permit_revocation') or terminal['payload'].get('permit')!=identifier or terminal['payload'].get('permit_sha256')!=permit['sha256']:
+                raise Error('PERMIT_CORRUPT','Permit terminal receipt differs')
+            return dict(row)
+    def settle_permit(self,identifier,kind,payload):
+        from .common import timestamp
+        if kind not in {'permit_consumption','permit_revocation'}:raise Error('PERMIT','Unknown settlement kind')
+        with self.lock:
+            permit=self.get(identifier,'authorization_permit')
+            if self.permit_terminal(identifier):raise Error('PERMIT_CLOSED','Permit already consumed or revoked; inspect its actual terminal receipt')
+            if payload.get('permit')!=identifier or payload.get('permit_sha256')!=permit['sha256']:raise Error('PERMIT','Settlement is not bound to the exact permit')
+            created=now()
+            if kind=='permit_consumption' and timestamp(created)>=timestamp(payload['valid_until']):raise Error('PERMIT_EXPIRED','Authorization deadline elapsed before atomic settlement')
+            payload=parse_json(canonical(payload));record_id=uid();body=dict(id=record_id,kind=kind,created=created,payload=payload);digest=sha(body)
+            with self.db:
+                self.db.execute('INSERT INTO records VALUES(?,?,?,?)',(record_id,kind,canonical(body),digest))
+                self.db.execute('INSERT INTO permit_terminals VALUES(?,?,?)',(identifier,record_id,'CONSUMED' if kind=='permit_consumption' else 'REVOKED'))
+                receipt=self._audit('record_created',dict(id=record_id,kind=kind,sha256=digest))
+            return dict(body,sha256=digest,receipt=receipt)
     def count(self,kind):
         with self.lock:
             self.verify();return self.db.execute('SELECT COUNT(*) FROM records WHERE kind=?',(kind,)).fetchone()[0]
@@ -109,6 +136,16 @@ class Store:
             if expected_records!=actual or expected_jobs!=jobs:raise Error('STORE_CORRUPT','Stored record or job inventory differs from its creation witnesses')
             for identifier in sorted(actual):self.get(identifier)
             for identifier in sorted(jobs):self.job(identifier)
+            terminal_ids={row['record'] for row in self.db.execute('SELECT record FROM permit_terminals')}
+            expected_terminals={row['id'] for row in self.db.execute("SELECT id FROM records WHERE kind IN ('permit_consumption','permit_revocation')")}
+            if terminal_ids!=expected_terminals:raise Error('PERMIT_CORRUPT','Permit settlement inventory differs from recorded receipts')
+            from .common import timestamp
+            for row in self.db.execute('SELECT permit FROM permit_terminals'):
+                terminal=self.permit_terminal(row['permit']);record=self.get(terminal['record']);permit=self.get(row['permit'],'authorization_permit');payload=record['payload']
+                if record['kind']=='permit_consumption':
+                    authorization=self.get(payload['authorization'],'authorization')
+                    if authorization['payload']['decision']!='ALLOW' or authorization['payload']['snapshot']!=permit['payload']['snapshot'] or any(authorization['payload'][key]!=permit['payload']['request'][key] for key in ['source','target','scope']):raise Error('PERMIT_CORRUPT','Consumption lacks an actual matching authorization')
+                    if not timestamp(permit['payload']['issued_at'])<=timestamp(payload['checked_at'])<=timestamp(record['created'])<timestamp(payload['valid_until'])<=timestamp(permit['payload']['expires_at']):raise Error('PERMIT_CORRUPT','Permit settlement violates its actual time bounds')
             if self.db.execute('PRAGMA integrity_check').fetchone()[0]!='ok':raise Error('STORE_CORRUPT','SQLite integrity check failed')
             if self.db.execute('PRAGMA foreign_key_check').fetchone() is not None:raise Error('STORE_CORRUPT','Stored graph has orphaned index rows')
             for table in ['nodes','edges','sources']:

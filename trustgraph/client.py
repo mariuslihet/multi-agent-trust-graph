@@ -18,13 +18,37 @@ class Client:
     def records(self,**filters):return self.get('records',**{key:value for key,value in filters.items() if value is not None})
     def task(self,operation,**data):
         if operation=='gpu-stop':return self.request('/api/gpu-stop',data)
-        job=self.request('/api/task',dict(operation=operation,input=data));end=time.monotonic()+self.timeout
+        return self.wait_job(self.request('/api/task',dict(operation=operation,input=data)))
+    def wait_job(self,job):
+        end=time.monotonic()+self.timeout
         while time.monotonic()<end:
             job=self.get('job',id=job['id'])
             if job['status']=='DONE':return job['result']
             if job['status'] in {'FAILED','CANCELLED','INTERRUPTED'}:raise Error(job['error']['code'],job['error'].get('message','Task failed'))
             time.sleep(.2)
         raise Error('WAIT_TIMEOUT','Inspect actual job '+job['id']+' before submitting it again')
+    def permit_issue(self,snapshot,request,**options):return self.task('permit-issue',snapshot=snapshot,request=request,**options)
+    def permit_consume(self,permit,expected_sha256,request,**options):return self.task('permit-consume',permit=permit,expected_sha256=expected_sha256,request=request,**options)
+    def permit_revoke(self,permit,expected_sha256,reason):return self.task('permit-revoke',permit=permit,expected_sha256=expected_sha256,reason=reason)
+    def permit_status(self,permit):return self.task('permit-status',permit=permit)
+    def permit_audit(self,permits):return self.task('permit-audit',permits=permits)
+    def runbook_create(self,spec,title,**options):return self.task('runbook-create',spec=spec,title=title,**options)
+    def runbook_run(self,book,**options):return self.task('runbook-run',book=book,**options)
+    def runbook_resume(self,checkpoint,expected_sha256):return self.task('runbook-resume',checkpoint=checkpoint,expected_sha256=expected_sha256)
+    def runbook_status(self,checkpoint):return self.task('runbook-status',checkpoint=checkpoint)
+    def bundle_intake(self,raw,filename,expected_head=None):
+        import base64
+        return self.wait_job(self.request('/api/bundle-intake',dict(content_base64=base64.b64encode(raw).decode(),filename=filename,expected_head=expected_head)))
+    def bundle_snapshots(self,external_evidence):return self.task('bundle-snapshots',external_evidence=external_evidence)
+    def bundle_adopt(self,external_evidence,foreign_snapshot,expected_sha256):return self.task('bundle-adopt',external_evidence=external_evidence,foreign_snapshot=foreign_snapshot,expected_sha256=expected_sha256)
+    def tables_export(self,snapshot):return self.task('tables-export',snapshot=snapshot)
+    def tables_import(self,tables):return self.task('tables-import',tables=tables)
+    def subgraph_plan(self,snapshot,nodes,**options):return self.task('subgraph-plan',snapshot=snapshot,nodes=nodes,**options)
+    def edge_requirements_audit(self,snapshot,rules,**options):return self.task('edge-requirements-audit',snapshot=snapshot,rules=rules,**options)
+    def capability_audit(self,snapshot,rules,**options):return self.task('capability-audit',snapshot=snapshot,rules=rules,**options)
+    def finding_impact(self,analysis,changes):return self.task('finding-impact',analysis=analysis,changes=changes)
+    def context_diff(self,snapshot,baseline,candidate,**options):return self.task('context-diff',snapshot=snapshot,baseline=baseline,candidate=candidate,**options)
+    def hardening_compose(self,plans,**options):return self.task('hardening-compose',plans=plans,**options)
     def temporal_sweep(self,snapshot,start,end,**options):return self.task('temporal-sweep',snapshot=snapshot,start=start,end=end,**options)
     def scenario_matrix(self,snapshot,cases,**options):return self.task('scenario-matrix',snapshot=snapshot,cases=cases,**options)
     def contract_create(self,snapshot,spec,title):return self.task('contract-create',snapshot=snapshot,spec=spec,title=title)

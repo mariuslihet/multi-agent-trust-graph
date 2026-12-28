@@ -76,11 +76,15 @@ def make_server(directory=None,port=8791,manifest=None):
             try:
                 self.check(True)
                 if self.headers.get('Content-Type','').split(';')[0]!='application/json' or self.headers.get('Transfer-Encoding'):raise Error('CONTENT','Use a bounded JSON request')
+                route=urlsplit(self.path).path;maximum=29360128 if route=='/api/bundle-intake' else 2097152
                 size=int(self.headers.get('Content-Length','0'))
-                if not 1<=size<=2097152:raise Error('SIZE','Request must contain 1 byte to 2 MiB')
+                if not 1<=size<=maximum:raise Error('SIZE','Request exceeds the bounded size for this route')
                 self.connection.settimeout(10);data=parse_json(self.rfile.read(size))
                 if not isinstance(data,dict):raise Error('INPUT','Object required')
                 route=urlsplit(self.path).path
+                if route=='/api/bundle-intake':
+                    if not {'filename','content_base64'}<=set(data) or set(data)-{'filename','content_base64','expected_head'}:raise Error('INPUT','Provide actual evidence bytes and optional expected audit head')
+                    return self.send(worker.submit('bundle-intake',data),202)
                 if route=='/api/ingest':
                     if set(data)-{'filename','text','content_base64'}:raise Error('INPUT','Unknown file input field')
                     filename,raw=file_bytes(data);return self.send(app.ingest(raw=raw,filename=filename))

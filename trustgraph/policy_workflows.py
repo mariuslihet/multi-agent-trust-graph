@@ -90,6 +90,8 @@ def lint(app, snapshot, policy=None, cancel_event=None, **ev):
     for a, b in effective['forbidden_crossings']:
         if a not in graph.zones or b not in graph.zones:
             issue('UNKNOWN_ZONE', 'forbidden_crossings', a + ':' + b)
+    from .governance import lint as lint_governance
+    issues.extend(lint_governance(graph,effective))
     invalid = any(row['code'] in {'UNKNOWN_NODE', 'UNKNOWN_ZONE', 'UNKNOWN_OR_NON_ACTOR', 'UNKNOWN_OR_NON_TERMINAL'} for row in issues)
     return commit(app, 'policy_lint', dict(base, structurally_valid=not invalid, decision='BLOCK' if invalid else 'PASS', issues=issues, route_rules=rules,
         coverage='Actual topology-specific reference, capability vocabulary and current vacuity diagnostics. An inactive/vacuous rule can still be intentional protection for future contexts; lint does not remove rules, prove policy completeness or authorize actions.'), cancel_event)
@@ -106,7 +108,7 @@ def ablation(app, snapshot, controls, policy=None, cancel_event=None, **ev):
         check(cancel_event)
         model.fields(control, {'collection', 'id'})
         collection, identifier = control['collection'], model.clean_text(control['id'], 'Constraint ID or denied scope', 96)
-        if collection not in {'route_rules', 'scope_combinations', 'capability_boundaries', 'denied_scopes'} or (collection, identifier) in seen:
+        if collection not in {'route_rules', 'scope_combinations', 'capability_boundaries', 'denied_scopes','edge_requirements','capability_combinations'} or (collection, identifier) in seen:
             raise Error('ABLATION', 'Unknown or duplicate selected constraint')
         seen.add((collection, identifier)); candidate = copy.deepcopy(effective)
         selected = candidate.get(collection, [])

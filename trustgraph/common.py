@@ -8,6 +8,9 @@ class Error(ValueError):
 
 def canonical(value):return json.dumps(value,sort_keys=True,ensure_ascii=True,separators=(',',':'),allow_nan=False)
 def sha(value):return hashlib.sha256(canonical(value).encode()).hexdigest()
+
+def engine_digest():
+    return sha({path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in sorted((ROOT/'trustgraph').glob('*.py'))})
 def uid():return uuid.uuid4().hex
 def now():return datetime.now(timezone.utc).isoformat(timespec='microseconds').replace('+00:00','Z')
 def timestamp(value):

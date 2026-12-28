@@ -6,11 +6,12 @@ from .workflow_support import check,commit
 
 def references(record):
     p=record['payload'];ids=[]
-    for key in ['snapshot','parent','plan','analysis','baseline_analysis','candidate_analysis','contract','source_report','baseline','candidate','merge_base','left','right','original_snapshot','baseline_snapshot','candidate_snapshot','replayed_report']:
+    for key in ['snapshot','parent','plan','analysis','baseline_analysis','candidate_analysis','contract','source_report','baseline','candidate','merge_base','left','right','original_snapshot','baseline_snapshot','candidate_snapshot','replayed_report','authorization','permit','book','checkpoint','previous_checkpoint','resumed_from','external_evidence','input_record']:
         value=p.get(key)
         if isinstance(value,str) and len(value)==32 and all(c in '0123456789abcdef' for c in value):ids.append(value)
     ids.extend(row['id'] for row in p.get('sources',[]) if isinstance(row,dict) and 'id' in row)
     ids.extend(p.get('reports',[]))
+    ids.extend(p.get('permits',[]))
     if isinstance(p.get('operator_control'),dict) and p['operator_control'].get('record'):ids.append(p['operator_control']['record'])
     return ids
 
@@ -64,6 +65,9 @@ def verify(value,expected_head=None):
         receipt=record['receipt'];event=receipts.get(receipt.get('seq')) if isinstance(receipt,dict) else None
         if not event or event['sha256']!=receipt.get('sha256') or event['body'].get('event')!='record_created' or event['body'].get('data')!=dict(id=identifier,kind=record['kind'],sha256=record['sha256']):raise Error('BUNDLE_CORRUPT','Record creation receipt differs')
         indexed[identifier]=record
+        if record['kind']=='external_evidence':
+            from .interchange import verify_foreign
+            verify_foreign(record['payload']['bundle'],record['payload']['expected_head'])
         if record['kind']=='snapshot':
             t=model.topology(record['payload']['topology'])
             if t!=record['payload']['topology']:raise Error('BUNDLE_CORRUPT','Snapshot is not normalized')

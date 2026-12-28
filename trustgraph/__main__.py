@@ -81,6 +81,10 @@ def main(argv=None):
         elif c=='records':
             options=dict(kind=args.kind,snapshot=args.snapshot,after=args.after,limit=args.limit,watermark=args.watermark)
             result=client.records(**options) if client else app.records(**options)
+        elif c=='bundle-intake':
+            import base64
+            raw=read_file(args.file,20971520)
+            result=client.bundle_intake(raw,Path(args.file).name,args.expected_head) if client else app.bundle_intake(base64.b64encode(raw).decode(),Path(args.file).name,args.expected_head)
         elif c=='operator-policy':result=client.get('operator-policy') if client else app.policy_control()
         elif c=='policy-set':
             p=model.parse(read_file(args.file,65536),args.file)

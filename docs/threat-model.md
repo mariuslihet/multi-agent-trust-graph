@@ -105,6 +105,22 @@ the directory for investigation. These receipts detect inconsistency, not an
 administrator coherently rewriting the database, mirror and all hashes.
 No public key signature or remote provenance is claimed.
 
+One-use permits bind a concrete request, immutable snapshot, captured assertions,
+current operator control and actual clock. Consumption freshly authorizes and
+atomically records one terminal receipt; it performs no external action.
+Integrating brokers must deduplicate that receipt and recheck its deadline.
+Status PENDING is not an execution grant. Current context assertions are supplied
+by the trusted caller, not authenticated by the graph. Explicitly requested model
+review cannot be downgraded during consumption or replaced when unavailable.
+
+Resumable check sequences execute only an allowlist of existing bounded checks.
+Immutable checkpoints bind the definition, accepted results, policy, context and
+source-code fingerprint; they never automatically replay after restart. Foreign
+evidence stays separately identified until explicit snapshot adoption. Verifying
+its hashes does not authenticate its publisher. Typed CSV cells use an explicit
+JSON prefix; no expression or spreadsheet formula is executed. See the full
+[operational limits](operational-workflows.md).
+
 ## Limits and honest uncertainty
 
 The graph reflects declared configuration, not discovered runtime tokens,
