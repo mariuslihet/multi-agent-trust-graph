@@ -36,7 +36,7 @@ def resolve(app,supplied=None):
     for key in ['forbidden_crossings','required_paths']:result[key]=[list(p) for p in sorted({tuple(p) for p in baseline[key]}|{tuple(p) for p in requested[key]})]
     result['denied_scopes']=sorted(set(baseline['denied_scopes'])|set(requested['denied_scopes']))
     result['block_severity']=min([baseline['block_severity'],requested['block_severity']],key=lambda s:SEVERITY[s]);result['require_gpu']=baseline['require_gpu'] or requested['require_gpu']
-    for collection in ['route_rules','scope_combinations','capability_boundaries','edge_requirements','capability_combinations']:
+    for collection in ['route_rules','scope_combinations','capability_boundaries','edge_requirements','capability_combinations','trust_budgets']:
         if collection not in baseline and collection not in requested:continue
         combined={r['id']:r for r in baseline.get(collection,[])}
         for row in requested.get(collection,[]):

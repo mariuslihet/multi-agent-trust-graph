@@ -68,8 +68,8 @@ def create_contract(app,snapshot,spec,title):
     stored=app.snapshot(snapshot);model.clean_text(title,'Contract title',120);s=contract_spec(spec)
     return commit(app,'graph_contract',dict(snapshot=snapshot,snapshot_sha256=stored['sha256'],title=title,spec=s,spec_sha256=sha(s),coverage='Operator requirements, not expected AI answers or claimed observations.'))
 
-def run_contract(app,snapshot,contract,policy=None,review=False,cancel_event=None,**ev):
-    model.boolean(review);stored,g,p,base=binding(app,snapshot,policy,**ev);definition=app.report(contract,'graph_contract');spec=contract_spec(definition['payload']['spec']);rows=[]
+def assertion_rows(g,spec,cancel_event=None):
+    rows=[]
     for a in spec['assertions']:
         check(cancel_event);known=a['source'] in g.nodes and a['target'] in g.nodes and all(n in g.nodes for n in a['via']);path=g.shortest(a['source'],a['target'],a['mode'],a.get('scope')) if known else None
         checks=[dict(code='KNOWN_ENDPOINTS',passed=known),dict(code='REACHABILITY',passed=known and (path is not None)==a['reachable'])]
@@ -78,6 +78,11 @@ def run_contract(app,snapshot,contract,policy=None,review=False,cancel_event=Non
             mandatory=path is not None and via not in {a['source'],a['target']} and g.shortest(a['source'],a['target'],a['mode'],a.get('scope'),exclude_node=via) is None
             checks.append(dict(code='MANDATORY_NODE',node=via,passed=mandatory))
         rows.append(dict(id=a['id'],passed=all(c['passed'] for c in checks),witness=path,checks=checks))
+    return rows
+
+
+def run_contract(app,snapshot,contract,policy=None,review=False,cancel_event=None,**ev):
+    model.boolean(review);stored,g,p,base=binding(app,snapshot,policy,**ev);definition=app.report(contract,'graph_contract');spec=contract_spec(definition['payload']['spec']);rows=assertion_rows(g,spec,cancel_event)
     report=app.analysis(snapshot,p,review=review,cancel_event=cancel_event,**base['evaluation']);passed=all(r['passed'] for r in rows)
     return commit(app,'contract_run',dict(base,contract=contract,contract_sha256=definition['sha256'],spec_sha256=sha(spec),analysis=report['id'],assertions=rows,passed=passed,decision='PASS' if passed and report['payload']['gate_decision']=='PASS' else 'BLOCK',coverage='Actual graph assertions plus the full effective graph/AI policy gate; requirements do not substitute for observations.'),cancel_event)
 
@@ -96,7 +101,7 @@ def operator_plan(app,snapshot,candidate_policy,cancel_event=None,**ev):
         old={str(v) for v in before_policy[collection]};new={str(v) for v in candidate[collection]}
         if old-new:indicators.append('removed_'+collection)
     rule_changes={}
-    for collection in ['route_rules','scope_combinations','capability_boundaries','edge_requirements','capability_combinations']:
+    for collection in ['route_rules','scope_combinations','capability_boundaries','edge_requirements','capability_combinations','trust_budgets']:
         old={r['id']:r for r in before_policy.get(collection,[])};new={r['id']:r for r in candidate.get(collection,[])}
         rule_changes[collection]=dict(removed=sorted(old.keys()-new.keys()),changed=sorted(k for k in old.keys()&new.keys() if old[k]!=new[k]),added=sorted(new.keys()-old.keys()))
         if old.keys()-new.keys():indicators.append('removed_'+collection)

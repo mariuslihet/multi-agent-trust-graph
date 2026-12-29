@@ -104,8 +104,14 @@ add another 20 commands and tasks: one-use authorization permits, resumable chec
 sequences, foreign evidence intake/adoption, lossless typed topology tables,
 enforced grant controls and target-specific separation of duties, context
 comparisons, finding-impact analysis, graph subset plans and hardening-plan
-composition. The totals are **94 commands, 75 durable task types and 21 input
-schemas**. Previewed plans require explicit publication with their actual digest.
+composition. The [snapshot lifecycle workflows](docs/lifecycle-workflows.md)
+add audited snapshot names, reviewed promotions, captured reference inventories,
+drift checks, exact source-file refreshes, reusable event requirements, evidence
+windows/conflict inspection, weighted node containment, scoped reachability
+budgets, plan calculation verification, and access/contract/context/comparison
+checks on unpublished plans. The totals are **119 commands, 100 durable task
+types and 27 input schemas**. Previewed plans require explicit publication with
+their actual digest.
 
 ## Verify the implementation
 

@@ -380,3 +380,109 @@ original ten-event working audit chain. Static dashboard files are byte-for-byte
 unchanged. No changes were committed or pushed. Final file hashes, command/schema
 checks, process cleanup and live-state preservation are bound together in
 `data/round4/handoff.json`.
+
+## Snapshot lifecycle expansion — 2026-12-29
+
+This expansion adds **25 core CLI/API/SDK operations**, bringing the verified
+interface to **119 commands, 100 durable tasks and 27 input schemas**. They cover
+audited snapshot names and compare-and-swap revisions, reviewed promotions,
+captured reference inventories and drift, exact source-file refreshes, reusable
+event requirements, evidence windows/conflicts/timelines, weighted node
+containment, scoped target-reachability budgets, independent plan re-execution,
+and concrete access/contracts/contexts/comparisons on unpublished plans. The
+[lifecycle guide](lifecycle-workflows.md) records the exact contracts and limits.
+No dashboard assets or seeded working data were introduced.
+
+The original **285-test non-model suite passed in 70.38 seconds** before the new
+implementation. The first complete expanded integration passed **319 tests in
+522.49 seconds**, including actual CUDA, installed Chrome and native PowerShell.
+Its source fingerprints, output and XML are preserved in
+`data/round5/first-source.json`, `data/round5/first-suite.log` and
+`data/round5/first-tests.xml`. A final refinement aligned the exported containment
+schema with all 16 supported threat routes and removed duplicate recording of
+policy-required routes. Its added end-to-end case passes and verifies actual
+separation of all 16 routes while retaining a separately required route.
+
+New stateful checks use actual files, SQLite, HTTP requests, CLI processes,
+threads and the installed model. They exercise same-revision contention,
+retirement/reactivation, restart persistence, stale reference/policy promotion
+refusal, missing reference inventory, real unavailable-model behavior, original
+BOM/CRLF replacement-byte retention, distinct-target budget enforcement,
+counterfactual policy ablation and exact weighted node choices. Event checks
+cover actual supplied test claims, contradictory same-ID evidence, strict time
+ties, unknown sessions, explicit zero counts and 514-session volume refusals.
+Those test declarations are not presented as observed production activity.
+
+Prospective checks evaluate actual prepared topologies without creating a
+snapshot. The tests verify removed-endpoint denial, reusable graph requirements,
+stale baseline/model requirements, exact same-context plan comparison and a real
+declared conditional route reopening when an additional approval assertion is
+supplied. An intentionally inconsistent stored deterministic calculation is
+detected by independent plan re-execution. No provider response, clock or
+computed gate is mocked.
+
+### Measured bounds and portable evidence
+
+An isolated reference-capacity check created **100 actual names**, refused a
+101st, verified every revision and captured eight selected heads. Creation took
+**18.96 seconds** overall; listing took **0.52 seconds** and the eight-head capture
+**0.54 seconds** on this machine and state. A real earlier capture subsequently
+detected actual code-version drift while its names remained unchanged. A separate
+actual baseline revision triggered policy drift with an unchanged loaded engine.
+These are retained in `data/round5/reference-capacity.json` and
+`data/round5/actual-drift.json`; no replacement fingerprint function was used.
+
+The final implementation was also measured against the retained explicitly
+labeled capacity-test topology with **128 nodes, 512 edges and eight zones**.
+It checked all **794 eligible bounded node subsets** in approximately **0.85
+seconds** and correctly reported no solution in the selected candidate space.
+Thirty-two explicit prospective time contexts completed in approximately **0.83
+seconds**. Source refresh, independent plan verification, scoped access,
+contracts, plan comparison and target budgets also completed with actual record
+IDs and computed outcomes. The deliberate zero-target budget returned BLOCK.
+These are measured host graph calculations, not AI inference, operational
+telemetry or general performance guarantees. Results are in
+`data/round5/core-capacity.json`.
+
+The resulting **3,181,550-byte** workflow bundle passed standalone offline CLI
+verification of **12 actual records**, their original topology source and
+12-event audit prefix. The process neither opened nor created application state.
+This was unanchored content/chain consistency, not publisher authentication.
+Evidence is in `data/round5/core-capacity-evidence.json` and
+`data/round5/capacity-offline.json`.
+
+### Final frozen-source integration and actual model evidence
+
+The final **320-test** integration passed in **526.68 seconds**, with **zero
+failures, errors or skips**. Actual CUDA, installed Chrome and native PowerShell
+checks were enabled. All **107 production/test Python files** matched their
+pre-run fingerprints afterward. The final output, XML and exact invocation
+timings are in `data/round5/final-suite.log`, `data/round5/final-tests.xml` and
+`data/round5/release-run.json`. The separate earlier 319-test evidence remains
+preserved rather than being presented as coverage of the final refinement.
+
+The new GPU integration generated **three AVAILABLE reviews** for actual named
+snapshot comparison/promotion and batch assessment. Every review retained
+`offloaded 29/29 layers to GPU` from the pinned runtime. The test did not force
+the model's recommendation: promotion occurs only when its actual computed
+proposal passes. Immediate stop cancelled both selected active/queued composite
+review jobs, including a batch whose supplied policy required GPU without a
+review flag. No provider, answer or clock was substituted.
+
+The actual reviewed proposal and assessment were exported as an **11-record**,
+**29,949-byte** bundle with two original topology sources. A separate offline
+process verified the content and the audit-prefix head captured from the verified
+local source store. That local head is not a publisher signature. Foreign intake
+retained the original reports separately and activated no native names. An
+attempt to apply the foreign promotion ID as a native gate returned NOT_FOUND.
+Explicit snapshot adoption and fresh native deterministic analysis then worked
+without relabeling the foreign GPU review or inventing a new model answer.
+Results are in `data/round5/gpu-portability.json`.
+
+Read-only inspection after the suite found **zero processes using the pinned
+model runtime**. The updated loopback app remains available with its model
+unloaded and its original working audit/record/job state preserved. Dashboard
+file hashes are unchanged. No source was staged, committed or pushed. The final
+handoff binds the source hashes, command/schema checks, actual integration
+artifacts, capacity/drift evidence, model cleanup and live-state checks in
+`data/round5/handoff.json`.

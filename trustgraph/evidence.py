@@ -12,6 +12,9 @@ def references(record):
     ids.extend(row['id'] for row in p.get('sources',[]) if isinstance(row,dict) and 'id' in row)
     ids.extend(p.get('reports',[]))
     ids.extend(p.get('permits',[]))
+    for key in ['reference','event_contract','source_input','promotion_plan']:
+        if p.get(key):ids.append(p[key])
+    if record['kind']=='snapshot_reference' and p.get('previous'):ids.append(p['previous'])
     if isinstance(p.get('operator_control'),dict) and p['operator_control'].get('record'):ids.append(p['operator_control']['record'])
     return ids
 

@@ -16,7 +16,9 @@ Use `capabilities --port 8791`, the SDK's `Client.capabilities()`, or authentica
 `GET /api/capabilities` to discover the actual registered task operations and
 accepted inputs. Discovery reads the running backend's registrations and public
 method signatures; it does not depend on a manually maintained feature list.
-The CLI has 94 commands and the worker accepts 75 durable operation types.
+The CLI has 119 commands and the worker accepts 100 durable operation types.
+The [snapshot lifecycle workflows](lifecycle-workflows.md) add versioned names,
+reviewed promotions, source refreshes, event contracts and unpublished-plan checks.
 The [operational workflows](operational-workflows.md) document one-use permits,
 resumable checks, evidence intake, typed tables and additional enforced policies.
 The later [advanced workflows](advanced-workflows.md) add 22 commands and 21

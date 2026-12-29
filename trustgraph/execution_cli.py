@@ -9,6 +9,8 @@ def load(path):return model.parse(read_file(path,16777216),str(path))
 
 
 def register(command,context,policy):
+    from .lifecycle_cli import register as register_lifecycle
+    register_lifecycle(command,context,policy)
     sub=command('permit-issue','Prepare one-use authorization with an actual graph/model gate');sub.add_argument('snapshot');sub.add_argument('file');sub.add_argument('--ttl-seconds',type=int,default=60);sub.add_argument('--review',action='store_true');context(sub);policy(sub)
     sub=command('permit-consume','Freshly authorize and atomically consume one exact request');sub.add_argument('permit');sub.add_argument('file');sub.add_argument('--expected-sha256',required=True);sub.add_argument('--review',action='store_true');context(sub)
     sub=command('permit-revoke','Revoke an unconsumed local permit');sub.add_argument('permit');sub.add_argument('--expected-sha256',required=True);sub.add_argument('--reason',required=True)
@@ -33,6 +35,10 @@ def register(command,context,policy):
 
 def prepare(args,data):
     name=args.command
+    from .lifecycle import LIFECYCLE_OPERATIONS
+    if name in LIFECYCLE_OPERATIONS:
+        from .lifecycle_cli import prepare as prepare_lifecycle
+        return prepare_lifecycle(args,data)
     if name in {'permit-issue','permit-consume'}:
         if data.pop('at',None) is not None:raise Error('PERMIT_TIME','Permits use the actual current clock, not a supplied historical timestamp')
         data.update(request=load(args.file),review=args.review)

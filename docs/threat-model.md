@@ -121,6 +121,16 @@ its hashes does not authenticate its publisher. Typed CSV cells use an explicit
 JSON prefix; no expression or spreadsheet formula is executed. See the full
 [operational limits](operational-workflows.md).
 
+Audited snapshot names are trusted-operator labels with compare-and-swap
+revisions, not authorization tokens. Optional reviewed promotion adds a bound
+candidate/regression gate but cannot turn historical checks into current runtime
+permission. Event requirements inspect supplied claims and original stored audit
+decisions; neither reported allowance nor recorded timestamps prove execution,
+causality or complete logging. Unpublished-plan checks evaluate the actual prepared
+result under the current restrictive baseline without publishing it. They cannot
+repair a stale or originally blocked publication plan. See the
+[lifecycle contracts](lifecycle-workflows.md) for precise evidence and search bounds.
+
 ## Limits and honest uncertainty
 
 The graph reflects declared configuration, not discovered runtime tokens,

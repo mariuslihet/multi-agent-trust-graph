@@ -46,7 +46,7 @@ class Worker:
         with self.lock:
             ids=[]
             for identifier,(operation,data) in self.inputs.items():
-                needs=operation in {'gpu-start','review-report'} or operation in {'analyze','diff','authorize','contract-run','access-batch','contract-suite','access-diff','trace-gate','permit-issue','permit-consume','runbook-run','runbook-resume'} and (required or data.get('review') or isinstance(data.get('policy'),dict) and data['policy'].get('require_gpu'))
+                needs=operation in {'gpu-start','review-report'} or operation in {'analyze','diff','authorize','contract-run','access-batch','contract-suite','access-diff','trace-gate','permit-issue','permit-consume','runbook-run','runbook-resume','reference-diff','promotion-plan','reference-assess'} and (required or data.get('review') or isinstance(data.get('policy'),dict) and data['policy'].get('require_gpu'))
                 try:
                     if operation=='runbook-run':needs=needs or bool((self.app.store.get(data['book'],'runbook')['payload'].get('request_policy') or {}).get('require_gpu'))
                     elif operation=='runbook-resume':

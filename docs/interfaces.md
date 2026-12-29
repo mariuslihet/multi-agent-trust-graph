@@ -70,6 +70,10 @@ Optional `capability_combinations` prohibit target-specific capability sets.
 These use the same restrictive ID merge and normal policy enforcement; see the
 [operational contracts](operational-workflows.md).
 
+Optional `trust_budgets` restrict distinct reachable target counts by actor and
+concrete scope. These use the same restrictive baseline merge and normal graph
+authorization gate. See the [lifecycle contracts](lifecycle-workflows.md).
+
 Any deterministic finding at/above the effective severity threshold blocks.
 A GPU `BLOCK` recommendation can add a block; a model recommendation cannot
 remove a deterministic block. When GPU review is required, unavailable inference
@@ -121,7 +125,9 @@ containment, policies, access evidence and investigation. The [advanced workflow
 add another 21 for merging, hardening, policy diagnostics and deeper evidence.
 The [operational workflows](operational-workflows.md) add 20 for permits,
 resumable checks, evidence reuse, table interchange and additional policy/plan
-analysis. Discover all 75 from
+analysis. The [lifecycle workflows](lifecycle-workflows.md) add 25 further tasks
+for snapshot versioning, reviewed promotions, event requirements, node containment,
+source refresh and unpublished-plan checks. Discover all 100 from
 `GET /api/capabilities` or `Client.capabilities()`; discovery reflects the running
 backend rather than a static list.
 Inputs use the same named arguments as the application service, with `snapshot`,

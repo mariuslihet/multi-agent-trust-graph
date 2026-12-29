@@ -18,7 +18,7 @@ OPERATIONS={
     'operator-plan':'operator_plan','operator-apply':'operator_apply',
 }
 OPERATIONS.update(ADVANCED_OPERATIONS)
-PLAN_KINDS={'containment_plan','attenuation_plan','quarantine_plan','composition_plan','merge_plan','lifetime_plan','control_plan','subgraph_plan','hardening_plan'}
+PLAN_KINDS={'containment_plan','attenuation_plan','quarantine_plan','composition_plan','merge_plan','lifetime_plan','control_plan','subgraph_plan','hardening_plan','source_refresh_plan','node_containment_plan'}
 
 def locked(fn):
     @wraps(fn)

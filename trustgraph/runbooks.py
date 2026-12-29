@@ -6,7 +6,8 @@ from .workflow_support import bound, check, commit
 
 STAGES={'analyze':'analysis','contract-run':'contract_run','access-batch':'access_batch','access-diff':'access_diff',
     'trace-gate':'trace_gate','scope-diff':'scope_diff','resilience-audit':'resilience_audit','failure-sweep':'failure_sweep',
-    'boundary-audit':'boundary_audit','policy-lint':'policy_lint','analysis-verify':'analysis_verify','lineage-audit':'lineage_audit'}
+    'boundary-audit':'boundary_audit','policy-lint':'policy_lint','analysis-verify':'analysis_verify','lineage-audit':'lineage_audit',
+    'plan-verify':'plan_verify','trust-budget-audit':'trust_budget_audit','event-contract-run':'event_contract_run'}
 CAPTURED={'policy','review','at','approvals','context','cancel_event','removed'}
 
 
@@ -15,9 +16,11 @@ def source_refs(app,inputs):
     for key in ['snapshot','baseline','candidate']:
         if key in inputs:
             record=app.snapshot(inputs[key]);snapshots[record['id']]=record['sha256']
-    for key,kind in [('contract','graph_contract'),('report',None),('analysis','analysis')]:
+    for key,kind in [('contract','graph_contract'),('report',None),('analysis','analysis'),('plan',None),('event_contract','event_contract')]:
         if key in inputs:
             record=app.report(inputs[key],kind);others[record['id']]=record['sha256']
+    for identifier in inputs.get('reports',[]):
+        record=app.report(identifier);others[record['id']]=record['sha256']
     return snapshots,others
 
 

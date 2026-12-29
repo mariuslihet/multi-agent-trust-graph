@@ -3,6 +3,7 @@ from functools import wraps
 from . import permits as permit_workflows
 from . import runbooks,interchange,governance,hardening
 from .workflow_support import check
+from .lifecycle import LifecycleWorkflows,LIFECYCLE_OPERATIONS
 
 EXECUTION_OPERATIONS={
     'permit-issue':'permit_issue','permit-consume':'permit_consume','permit-revoke':'permit_revoke','permit-status':'permit_status','permit-audit':'permit_audit',
@@ -12,6 +13,7 @@ EXECUTION_OPERATIONS={
     'edge-requirements-audit':'edge_requirements_audit','capability-audit':'capability_audit',
     'finding-impact':'finding_impact','context-diff':'context_diff','hardening-compose':'hardening_compose',
 }
+EXECUTION_OPERATIONS.update(LIFECYCLE_OPERATIONS)
 
 
 def locked(method):
@@ -22,7 +24,7 @@ def locked(method):
     return call
 
 
-class ExecutionWorkflows:
+class ExecutionWorkflows(LifecycleWorkflows):
     @locked
     def permit_issue(self,snapshot,request,ttl_seconds=60,policy=None,review=False,approvals=None,context=None,cancel_event=None):
         return permit_workflows.issue(self,snapshot,request,ttl_seconds,policy,review,approvals,context,cancel_event)

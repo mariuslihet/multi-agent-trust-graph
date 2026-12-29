@@ -2,7 +2,8 @@
 
 These additions operate on actual imported topology, stored evidence and explicit
 operator inputs. They add 20 CLI commands and 20 durable tasks. The application
-now exposes 94 commands, 75 task operations and 21 input schemas. No dashboard
+now exposes 119 commands, 100 task operations and 27 input schemas, including
+the newer [lifecycle workflows](lifecycle-workflows.md). No dashboard
 assets, generated production graphs or replacement model answers are involved.
 
 Use `python launch.py <command> --help` for exact arguments and `capabilities
@@ -58,7 +59,8 @@ expected AI answers or executable scripts.
 
 Allowed checks are `analyze`, `contract-run`, `access-batch`, `access-diff`,
 `trace-gate`, `scope-diff`, `resilience-audit`, `failure-sweep`, `boundary-audit`,
-`policy-lint`, `analysis-verify` and `lineage-audit`. Publication, policy
+`policy-lint`, `analysis-verify`, `lineage-audit`, `plan-verify`,
+`trust-budget-audit` and `event-contract-run`. Publication, policy
 activation, permits, nested sequences and arbitrary tools are excluded. Stages
 cannot override captured policy, review, time, approvals or context. Definitions
 are bounded to the normal 32 KiB explicit-workflow input limit.

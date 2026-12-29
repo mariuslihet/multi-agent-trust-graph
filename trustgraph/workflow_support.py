@@ -71,7 +71,11 @@ def apply_snapshot(app,identifier,expected_sha256,kind):
             if app.snapshot(source['id'])['sha256']!=source['sha256']:raise Error('STALE_PLAN','A composition source changed')
         topology=model.topology(p['result_topology'])
         if sha(topology)!=p['result_topology_sha256']:raise Error('PLAN_CORRUPT','Planned topology differs from its digest')
-        return app.store.put('snapshot',dict(topology=topology,source=None,origin=kind,parent=p['snapshot'],plan=identifier))
+        source=None;raw=None
+        if kind=='source_refresh_plan':
+            from .revision_workflows import materialize
+            source,raw=materialize(app,p)
+        return app.store.put('snapshot',dict(topology=topology,source=source,origin=kind,parent=p['snapshot'],plan=identifier),raw)
 
 def finish_plan(app,kind,base,topology,required=(),extra=None,cancel_event=None):
     topology=model.topology(topology);before=analyze(Graph(app.snapshot(base['snapshot'])['payload']['topology'],**base['evaluation']),base['policy']);g=Graph(topology,**base['evaluation']);after=analyze(g,base['policy'])

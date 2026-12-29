@@ -52,7 +52,7 @@ def event_evidence(app, snapshot, reports, cancel_event=None):
     for identifier in reports:
         check(cancel_event)
         record = app.report(identifier)
-        if record['kind'] not in {'trace', 'causal_trace'} or record['payload']['snapshot'] != snapshot:
+        if record['kind'] not in {'trace', 'causal_trace','event_window'} or record['payload']['snapshot'] != snapshot:
             raise Error('EVIDENCE', 'Choose actual trace/causal reports for this exact snapshot')
         for row in record['payload']['events']:
             key = row['id']
